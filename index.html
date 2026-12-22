@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="个人竞赛网站导航中心：算法、AI 数据科学、黑客松、CTF、智能建造、赛事日历">
+<title>我的竞赛与学习导航中心</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --surface:#ffffff; --surface-2:#f0f3f8; --text:#1f2937; --muted:#6b7280;
+    --line:#e5e7eb; --brand:#2563eb; --brand-d:#1d4ed8; --ok:#059669; --warn:#d97706;
+    --bad:#dc2626; --star:#f59e0b; --shadow:0 1px 3px rgba(16,24,40,.08),0 1px 2px rgba(16,24,40,.04);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font:inherit}
+
+  /* 顶栏 */
+  header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .header-inner{max-width:1180px;margin:0 auto;padding:14px 18px;display:flex;flex-direction:column;gap:10px}
+  .title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.3px}
+  .subtitle{margin:2px 0 0;font-size:12px;color:var(--muted)}
+  .badge-count{font-size:12px;color:var(--muted);white-space:nowrap}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .search-wrap{position:relative;flex:1;min-width:200px}
+  .search-wrap input{width:100%;padding:9px 12px 9px 34px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);outline:none;font-size:14px}
+  .search-wrap input:focus{border-color:var(--brand);background:#fff;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .search-wrap::before{content:"⌕";position:absolute;left:11px;top:50%;transform:translateY(-52%);color:var(--muted);font-size:18px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 12px;cursor:pointer;font-size:13px;color:var(--text);transition:.15s}
+  .btn:hover{border-color:var(--brand);color:var(--brand)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand-d);color:#fff}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;cursor:pointer;color:var(--muted);white-space:nowrap}
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff}
+
+  main{max-width:1180px;margin:0 auto;padding:18px 18px 60px}
+  .section{margin-bottom:26px}
+  .section-head{display:flex;align-items:baseline;gap:10px;margin:0 0 10px}
+  .section-head h2{margin:0;font-size:16px;font-weight:700}
+  .section-head .hint{font-size:12px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:9px;transition:.15s;position:relative;min-width:0}
+  .card:hover{border-color:#c7d2fe;transform:translateY(-1px);box-shadow:0 4px 12px rgba(16,24,40,.08)}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .card-name{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .cat-tag{font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;background:var(--surface-2);color:var(--muted)}
+  .star{border:0;background:transparent;cursor:pointer;font-size:19px;line-height:1;color:#d1d5db;padding:0 2px;transition:.15s}
+  .star:hover{color:var(--star)}
+  .star.on{color:var(--star)}
+  .purpose{font-size:13px;color:var(--muted);margin:0;min-height:20px}
+  .statuses{display:flex;gap:6px;flex-wrap:wrap}
+  .pill{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:var(--surface-2);color:var(--muted);white-space:nowrap}
+  .pill.reg-已注册,.pill.login-已登录{background:#ecfdf5;border-color:#a7f3d0;color:var(--ok)}
+  .pill.reg-未注册,.pill.login-未登录{background:#fff7ed;border-color:#fed7aa;color:var(--warn)}
+  .pill.verify-ok{background:#ecfdf5;border-color:#a7f3d0;color:var(--ok)}
+  .pill.verify-blocked{background:#eff6ff;border-color:#bfdbfe;color:var(--brand)}
+  .pill.verify-pending{background:#fef2f2;border-color:#fecaca;color:var(--bad)}
+  .links{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+  .link-btn{display:inline-flex;align-items:center;gap:5px;font-size:12px;padding:6px 11px;border-radius:8px;background:var(--brand);color:#fff;border:1px solid var(--brand);transition:.15s}
+  .link-btn:hover{background:var(--brand-d)}
+  .link-btn.ghost{background:#fff;color:var(--brand);border-color:#bfdbfe}
+  .link-btn.ghost:hover{background:#eff6ff}
+  .edit-btn{margin-left:auto;font-size:12px;padding:6px 9px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:var(--muted)}
+  .edit-btn:hover{color:var(--brand);border-color:var(--brand)}
+  .personal{font-size:12px;color:var(--brand);word-break:break-all}
+  .personal a{text-decoration:underline;text-underline-offset:2px}
+
+  /* 紧凑条目（收藏 / 最近访问） */
+  .mini-grid{display:flex;gap:8px;flex-wrap:wrap}
+  .mini{display:inline-flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:13px;box-shadow:var(--shadow);cursor:pointer;transition:.15s}
+  .mini:hover{border-color:var(--brand);color:var(--brand)}
+  .mini .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none}
+  .mini .time{font-size:11px;color:var(--muted)}
+  .empty{font-size:13px;color:var(--muted);padding:10px 0}
+
+  footer{max-width:1180px;margin:0 auto;padding:0 18px 40px;font-size:12px;color:var(--muted);line-height:1.7}
+  footer .box{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+
+  /* 编辑弹窗 */
+  .modal-mask{position:fixed;inset:0;background:rgba(15,23,42,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+  .modal-mask.show{display:flex}
+  .modal{background:#fff;border-radius:16px;width:min(460px,100%);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.2)}
+  .modal h3{margin:0 0 4px;font-size:17px}
+  .modal .desc{font-size:12px;color:var(--muted);margin:0 0 16px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:600;margin-bottom:5px}
+  .field select,.field input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;outline:none;font-size:14px}
+  .field select:focus,.field input:focus{border-color:var(--brand)}
+  .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+  .notice{font-size:11px;color:var(--muted);background:var(--surface-2);border-radius:8px;padding:8px 10px;margin-top:10px}
+
+  @media (max-width:600px){
+    .header-inner{padding:12px 14px}
+    h1{font-size:18px}
+    main{padding:14px 14px 48px}
+    .grid{grid-template-columns:1fr}
+    .badge-count{display:none}
+    .chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+    .chip{flex:none}
+    .links{justify-content:space-between}
+    .edit-btn{margin-left:0}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="title-row">
+      <div>
+        <h1>我的竞赛与学习导航中心</h1>
+        <p class="subtitle">算法 · AI 数据 · 黑客松 · CTF · 智能建造 · 赛事日历</p>
+      </div>
+      <span class="badge-count" id="siteCount"></span>
+    </div>
+    <div class="toolbar">
+      <div class="search-wrap"><input id="search" type="search" placeholder="搜索网站名称、用途或类别…" autocomplete="off"></div>
+      <button class="btn" id="clearBtn" title="清除搜索与筛选">重置</button>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+
+<main>
+  <section class="section" id="favSection">
+    <div class="section-head"><h2>★ 我的收藏</h2><span class="hint">点击卡片右上角星标添加，保存在本机浏览器</span></div>
+    <div class="mini-grid" id="favList"></div>
+  </section>
+
+  <section class="section" id="recentSection">
+    <div class="section-head"><h2>最近访问</h2><span class="hint">按打开时间倒序，最多保留 12 条</span></div>
+    <div class="mini-grid" id="recentList"></div>
+  </section>
+
+  <div id="categoryRoot"></div>
+</main>
+
+<footer>
+  <div class="box">
+    <strong>数据说明</strong><br>
+    · 注册状态、登录状态、个人主页入口初始均为「待确认」；只有经本人确认后才填写，不虚构。<br>
+    · 登录状态是确认时的快照，不是实时状态；可点卡片「编辑状态」手动更新。<br>
+    · 收藏、最近访问、状态编辑仅保存在当前浏览器本地（localStorage），不上传、不含邮箱或任何凭据。<br>
+    · 链接核验时间：2026-12-22。403 表示脚本请求被拦截但浏览器可正常打开；picoCTF 本机 DNS 解析失败，标记待复核。
+  </div>
+</footer>
+
+<div class="modal-mask" id="modalMask">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <h3 id="modalTitle">编辑状态</h3>
+    <p class="desc">仅你本人可见，保存在本机浏览器。请勿在此填写密码或验证码。</p>
+    <div class="field"><label>注册状态</label><select id="fReg"><option>待确认</option><option>已注册</option><option>未注册</option></select></div>
+    <div class="field"><label>登录状态</label><select id="fLogin"><option>待确认</option><option>已登录</option><option>未登录</option></select></div>
+    <div class="field"><label>个人主页 / 题库名称</label><input id="fLabel" placeholder="例如：我的 Codeforces 主页" maxlength="60"></div>
+    <div class="field"><label>个人主页 / 题库链接</label><input id="fUrl" placeholder="https://…（留空则不显示）" type="url"></div>
+    <div class="notice">提示：只填写你确认过的公开主页链接，不要填写含 Token 或私有参数的地址。</div>
+    <div class="modal-actions">
+      <button class="btn" id="resetOne">清除本机修改</button>
+      <button class="btn" id="cancelEdit">取消</button>
+      <button class="btn primary" id="saveEdit">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* 站点数据：所有状态初始为「待确认」，不虚构。verify 为链接核验结果。 */
+const CATEGORIES = [
+  {id:'A', name:'算法竞赛与编程训练'},
+  {id:'B', name:'人工智能与数据科学'},
+  {id:'C', name:'软件开发与黑客松'},
+  {id:'D', name:'网络安全与CTF'},
+  {id:'E', name:'智能建造、BIM、三维与测绘'},
+  {id:'F', name:'竞赛日历与赛事发现'}
+];
+
+const SITES = [
+  // A
+  {id:'codeforces',cat:'A',name:'Codeforces',purpose:'国际算法竞赛、Rating、题目训练',url:'https://codeforces.com/',verify:'ok'},
+  {id:'atcoder',cat:'A',name:'AtCoder',purpose:'日本算法竞赛、Beginner Contest',url:'https://atcoder.jp/',verify:'ok'},
+  {id:'luogu',cat:'A',name:'洛谷',purpose:'中文算法训练、题目分类',url:'https://www.luogu.com.cn/',verify:'ok'},
+  {id:'hackerrank',cat:'A',name:'HackerRank',purpose:'编程基础、语言和算法练习',url:'https://www.hackerrank.com/',verify:'ok'},
+  {id:'leetcode',cat:'A',name:'LeetCode',purpose:'算法题、数据结构',url:'https://leetcode.com/',verify:'blocked'},
+  {id:'codechef',cat:'A',name:'CodeChef',purpose:'在线编程竞赛',url:'https://www.codechef.com/',verify:'ok'},
+  {id:'cses',cat:'A',name:'CSES',purpose:'系统化算法题库',url:'https://cses.fi/problemset/',verify:'ok'},
+  {id:'projecteuler',cat:'A',name:'Project Euler',purpose:'数学与编程结合的题目',url:'https://projecteuler.net/',verify:'blocked'},
+  {id:'topcoder',cat:'A',name:'Topcoder',purpose:'算法竞赛与编程挑战',url:'https://www.topcoder.com/',verify:'ok'},
+  // B
+  {id:'kaggle',cat:'B',name:'Kaggle',purpose:'机器学习、数据科学竞赛',url:'https://www.kaggle.com/competitions',verify:'ok'},
+  {id:'tianchi',cat:'B',name:'阿里云天池',purpose:'国内 AI 与数据竞赛',url:'https://tianchi.aliyun.com/competition',verify:'ok'},
+  {id:'drivendata',cat:'B',name:'DrivenData',purpose:'数据科学实际问题竞赛',url:'https://www.drivendata.org/competitions/',verify:'ok'},
+  {id:'aicrowd',cat:'B',name:'AIcrowd',purpose:'AI、机器学习挑战',url:'https://www.aicrowd.com/',verify:'ok'},
+  {id:'huggingface',cat:'B',name:'Hugging Face',purpose:'模型、数据集、AI 社区',url:'https://huggingface.co/',verify:'ok'},
+  // C
+  {id:'devpost',cat:'C',name:'Devpost',purpose:'国际黑客松、软件项目竞赛',url:'https://devpost.com/hackathons',verify:'blocked'},
+  {id:'mlh',cat:'C',name:'Major League Hacking',purpose:'学生黑客松',url:'https://mlh.io/',verify:'ok'},
+  {id:'dorahacks',cat:'C',name:'DoraHacks',purpose:'开源项目、技术挑战',url:'https://dorahacks.io/',verify:'ok'},
+  {id:'unstop',cat:'C',name:'Unstop',purpose:'学生竞赛、创新挑战',url:'https://unstop.com/',verify:'ok'},
+  // D
+  {id:'ctftime',cat:'D',name:'CTFtime',purpose:'全球 CTF 赛事日历、战队排名',url:'https://ctftime.org/',verify:'ok'},
+  {id:'picoctf',cat:'D',name:'picoCTF',purpose:'网络安全入门练习',url:'https://picoctf.org/',verify:'pending'},
+  {id:'ctflearn',cat:'D',name:'CTFlearn',purpose:'网络安全题目训练',url:'https://ctflearn.com/',verify:'ok'},
+  // E
+  {id:'3dds',cat:'E',name:'全国3D大赛',purpose:'三维数字化创新设计竞赛',url:'https://3dds.3ddl.net/',verify:'ok'},
+  {id:'csgpc',cat:'E',name:'中国测绘学会',purpose:'测绘领域赛事与通知',url:'https://www.csgpc.org/',verify:'ok'},
+  {id:'cabee',cat:'E',name:'中国建设教育协会',purpose:'建筑、BIM、工程教育相关赛事',url:'https://www.cabee.org/',verify:'ok'},
+  // F
+  {id:'clist',cat:'F',name:'CLIST',purpose:'全球算法竞赛日历',url:'https://clist.by/',verify:'ok'},
+  {id:'brabble',cat:'F',name:'Brabble',purpose:'黑客松、学生挑战赛信息汇总',url:'https://brabble.ai/',verify:'ok'}
+];
+
+const KEY_FAV='contest_hub_favs', KEY_REC='contest_hub_recent', KEY_OVR='contest_hub_overrides';
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let favs=load(KEY_FAV,[]), recents=load(KEY_REC,[]), overrides=load(KEY_OVR,{});
+let activeCat='ALL', query='', editingId=null;
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const catName=id=>CATEGORIES.find(c=>c.id===id)?.name||id;
+const ov=s=>overrides[s.id]||{};
+const verifyText={ok:'链接已核验',blocked:'脚本受限·浏览器可开',pending:'待复核（DNS 失败）'};
+const verifyPill=v=>`<span class="pill verify-${v}" title="链接核验：${verifyText[v]}">${verifyText[v]}</span>`;
+
+/* 筛选 */
+function visibleSites(){
+  const q=query.trim().toLowerCase();
+  return SITES.filter(s=>{
+    if(activeCat!=='ALL'&&s.cat!==activeCat) return false;
+    if(!q) return true;
+    return (s.name+' '+s.purpose+' '+catName(s.cat)).toLowerCase().includes(q);
+  });
+}
+
+/* 渲染分类与卡片 */
+function render(){
+  const list=visibleSites();
+  document.getElementById('siteCount').textContent=`共 ${SITES.length} 个网站 · 当前显示 ${list.length} 个`;
+  const root=document.getElementById('categoryRoot');
+  const groups=CATEGORIES.filter(c=>list.some(s=>s.cat===c.id)).map(c=>{
+    const cards=list.filter(s=>s.cat===c.id).map(cardHTML).join('');
+    return `<section class="section" id="cat-${c.id}"><div class="section-head"><h2>${c.id}. ${esc(c.name)}</h2><span class="hint">${list.filter(s=>s.cat===c.id).length} 个</span></div><div class="grid">${cards}</div></section>`;
+  }).join('');
+  root.innerHTML=groups||'<div class="empty">没有匹配的网站，试试其他关键词或点击「重置」。</div>';
+  renderFavs(); renderRecents();
+}
+
+function cardHTML(s){
+  const o=ov(s), reg=o.reg||'待确认', login=o.login||'待确认';
+  const personal=(o.label&&o.url)?`<div class="personal">常用入口：<a href="${esc(o.url)}" target="_blank" rel="noopener noreferrer" data-visit="${s.id}">${esc(o.label)} ↗</a></div>`:'';
+  return `<article class="card" data-id="${s.id}">
+    <div class="card-top">
+      <div class="card-name">${esc(s.name)} <span class="cat-tag">${esc(s.cat)}</span></div>
+      <button class="star ${favs.includes(s.id)?'on':''}" data-fav="${s.id}" title="${favs.includes(s.id)?'取消收藏':'加入收藏'}" aria-label="收藏">${favs.includes(s.id)?'★':'☆'}</button>
+    </div>
+    <p class="purpose">${esc(s.purpose)}</p>
+    <div class="statuses">
+      <span class="pill reg-${reg}">注册：${reg}</span>
+      <span class="pill login-${login}">登录：${login}</span>
+      ${verifyPill(s.verify)}
+    </div>
+    ${personal}
+    <div class="links">
+      <a class="link-btn" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-visit="${s.id}">打开官网 ↗</a>
+      <button class="edit-btn" data-edit="${s.id}">编辑状态</button>
+    </div>
+  </article>`;
+}
+
+function siteById(id){return SITES.find(s=>s.id===id)}
+function renderFavs(){
+  const el=document.getElementById('favList');
+  const items=favs.map(siteById).filter(Boolean);
+  el.innerHTML=items.length?items.map(s=>`<a class="mini" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-visit="${s.id}"><span class="dot"></span>${esc(s.name)}</a>`).join(''):'<div class="empty">暂无收藏。点击任意卡片右上角 ☆ 添加。</div>';
+}
+function renderRecents(){
+  const el=document.getElementById('recentList');
+  const items=recents.filter(r=>siteById(r.id)).slice(0,12);
+  el.innerHTML=items.length?items.map(r=>{const s=siteById(r.id);return `<a class="mini" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" data-visit="${s.id}"><span class="dot"></span>${esc(s.name)} <span class="time">${esc(r.time)}</span></a>`}).join(''):'<div class="empty">暂无记录。点击「打开官网」后会自动记录。</div>';
+}
+function recordVisit(id){
+  const now=new Date();
+  const time=`${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+  recents=[{id,time},...recents.filter(r=>r.id!==id)].slice(0,12);
+  save(KEY_REC,recents); renderRecents();
+}
+
+/* 分类筛选条 */
+function renderChips(){
+  const all=[{id:'ALL',name:'全部'},...CATEGORIES];
+  document.getElementById('chips').innerHTML=all.map(c=>`<button class="chip ${activeCat===c.id?'active':''}" data-cat="${c.id}">${esc(c.name)}</button>`).join('');
+}
+
+/* 事件委托 */
+document.addEventListener('click',e=>{
+  const star=e.target.closest('[data-fav]');
+  if(star){const id=star.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];save(KEY_FAV,favs);render();return}
+  const chip=e.target.closest('[data-cat]');
+  if(chip){activeCat=chip.dataset.cat;renderChips();render();return}
+  const ed=e.target.closest('[data-edit]');
+  if(ed){openEdit(ed.dataset.edit);return}
+  const visit=e.target.closest('[data-visit]');
+  if(visit){recordVisit(visit.dataset.visit);return}
+});
+
+document.getElementById('search').addEventListener('input',e=>{query=e.target.value;render()});
+document.getElementById('clearBtn').addEventListener('click',()=>{query='';activeCat='ALL';document.getElementById('search').value='';renderChips();render()});
+
+/* 编辑弹窗 */
+function openEdit(id){
+  editingId=id; const o=ov({id}), s=siteById(id);
+  document.getElementById('modalTitle').textContent='编辑状态 · '+s.name;
+  document.getElementById('fReg').value=o.reg||'待确认';
+  document.getElementById('fLogin').value=o.login||'待确认';
+  document.getElementById('fLabel').value=o.label||'';
+  document.getElementById('fUrl').value=o.url||'';
+  document.getElementById('modalMask').classList.add('show');
+}
+function closeEdit(){editingId=null;document.getElementById('modalMask').classList.remove('show')}
+document.getElementById('cancelEdit').addEventListener('click',closeEdit);
+document.getElementById('modalMask').addEventListener('click',e=>{if(e.target.id==='modalMask')closeEdit()});
+document.getElementById('saveEdit').addEventListener('click',()=>{
+  const url=document.getElementById('fUrl').value.trim();
+  if(url&&!/^https?:\/\//i.test(url)){alert('链接需以 http:// 或 https:// 开头');return}
+  overrides[editingId]={reg:document.getElementById('fReg').value,login:document.getElementById('fLogin').value,label:document.getElementById('fLabel').value.trim(),url};
+  save(KEY_OVR,overrides);closeEdit();render();
+});
+document.getElementById('resetOne').addEventListener('click',()=>{
+  if(!editingId)return;
+  delete overrides[editingId];save(KEY_OVR,overrides);closeEdit();render();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEdit()});
+
+renderChips(); render();
+</script>
+</body>
+</html>

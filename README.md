@@ -1,0 +1,63 @@
+# 个人竞赛网站导航中心
+
+一个单文件、离线可用的响应式导航页，汇总 6 大类共 26 个竞赛与学习网站。
+
+## 本地打开
+
+直接双击 `index.html`，或在浏览器打开：
+
+```
+file:///D:/CompetitionHub/index.html
+```
+
+无需安装任何依赖，也不需要联网即可打开页面（点击链接时才需要网络）。
+
+## 功能
+
+- 按 6 大类别分区展示网站
+- 按网站名称、用途、类别搜索；类别快捷筛选
+- 收藏常用网站（顶部「我的收藏」）
+- 最近访问记录（顶部「最近访问」，最多 12 条）
+- 每个网站显示注册状态、登录状态、链接核验状态
+- 「编辑状态」可手动填写已确认的个人主页/题库入口
+
+收藏、最近访问、状态编辑保存在浏览器 localStorage，**不上传、不含邮箱或任何凭据**。
+
+## 状态约定
+
+- 注册状态 / 登录状态初始均为「待确认」，只有本人确认后才填写，不虚构。
+- 登录状态是确认时的快照，不是实时状态。
+- 链接核验时间 2026-12-22，详见 `tools/site_check_report.md`。
+
+## 目录结构
+
+```
+index.html                   导航页（唯一需要部署的文件）
+README.md                    本说明
+tools/
+  sites.tsv                  网站清单原始数据
+  check_sites.sh             链接核验脚本
+  site_check_results.tsv     首次核验原始输出
+  site_check_report.md       核验汇总报告
+  preview_desktop.png        桌面端预览
+  preview_mobile.png         移动端预览
+```
+
+## 部署到 GitHub Pages（待用户授权）
+
+本机 GitHub CLI 已安装但尚未登录。授权后可执行：
+
+```bash
+gh auth login
+cd /d/CompetitionHub
+git add -A
+git commit -m "Init contest navigation hub"
+gh repo create contest-hub --public --source=. --remote=origin --push
+git branch -M main
+git push -u origin main
+```
+
+然后在仓库 Settings → Pages → Source 选择 `main` / `/root`，即可获得固定网址
+`https://<用户名>.github.io/contest-hub/`。
+
+> 若希望仓库私有，GitHub Pages 需付费方案；公开仓库不会包含邮箱或凭据，页面本身只存本机状态。
