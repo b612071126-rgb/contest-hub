@@ -1,0 +1,19 @@
+{
+  "source": {
+    "png": "assets/sample-001-drawing.png",
+    "reference": "assets/sample-001-reference.svg",
+    "dataset": "PNG2SVG 公开样题 001",
+    "dimensions": "4120 × 1998"
+  },
+  "experiments": [
+    {
+      "id": "gha-run-14",
+      "name": "GitHub Actions Run #14 · Hough 基线",
+      "timestamp": "2026-12-24 12:41 UTC",
+      "commit": "0216a9ab11fdbbb044331490e54f0d4ca37ebd65",
+      "status": "历史实验归档；不是最新上传的 WorkBuddy 001",
+      "output": "assets/experiments/run-14-001.svg",
+      "note": "算法输出文件来自 Run #14 的 workflow artifact；评估记录标注为 approximate 2px raster F1，不是官方成绩。"
+    }
+  ]
+}
