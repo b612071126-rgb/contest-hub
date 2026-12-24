@@ -43,7 +43,13 @@ tools/
   preview_mobile.png         移动端预览
 ```
 
-## 部署到 GitHub Pages（待用户授权）
+## PNG2SVG 实验预览中心
+
+三栏对照页面：原始 PNG、算法输出 SVG、官方参考 SVG。查看器直接加载原始文件，不将 SVG 转成截图。页面支持本地临时加载 SVG（只在当前浏览器显示，不上传）。
+
+预览入口：https://b612071126-rgb.github.io/contest-hub/png2svg-preview/
+
+首次启用 Pages：仓库 Settings → Pages → Build and deployment → Deploy from a branch → Branch 选择 main，Folder 选择 /(root)，保存。启用后页面发布到上面的固定地址。
 
 本机 GitHub CLI 已安装但尚未登录。授权后可执行：
 
