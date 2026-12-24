@@ -11,9 +11,9 @@
       "name": "GitHub Actions Run #14 · Hough 基线",
       "timestamp": "2026-12-24 12:41 UTC",
       "commit": "0216a9ab11fdbbb044331490e54f0d4ca37ebd65",
-      "status": "历史实验归档；不是最新上传的 WorkBuddy 001",
-      "output": "assets/experiments/run-14-001.svg",
-      "note": "算法输出文件来自 Run #14 的 workflow artifact；评估记录标注为 approximate 2px raster F1，不是官方成绩。"
+      "status": "Run #14 实验记录已登记；原始 SVG 归档待完成，避免展示未经字节校验的副本",
+      "output": null,
+      "note": "本记录来自 2026-12-24 的 GitHub Actions Run #14。页面暂不加载手工转写副本。可使用本地 SVG 临时预览；原始 artifact 保留在私有仓库 Actions 记录中。"
     }
   ]
 }
