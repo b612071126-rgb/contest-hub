@@ -11,9 +11,9 @@
       "name": "GitHub Actions Run #14 · Hough 基线",
       "timestamp": "2026-12-24 12:41 UTC",
       "commit": "0216a9ab11fdbbb044331490e54f0d4ca37ebd65",
-      "status": "Run #14 实验记录已登记；原始 SVG 归档待完成，避免展示未经字节校验的副本",
-      "output": null,
-      "note": "本记录来自 2026-12-24 的 GitHub Actions Run #14。页面暂不加载手工转写副本。可使用本地 SVG 临时预览；原始 artifact 保留在私有仓库 Actions 记录中。"
+      "status": "原始 SVG 已归档；文件为 Run #14 产物，未做转写或重采样",
+      "output": "assets/experiments/run14-001-best.svg.gz",
+      "note": "原始 SVG 经 gzip 压缩后存储以保留字节；页面解压后显示原始 SVG。近似 2px raster F1 = 0.8848576866698321（非官方总分）。"
     }
   ]
 }
