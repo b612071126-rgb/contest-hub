@@ -1,4 +1,5 @@
 {
+  "schema_version": 2,
   "source": {
     "png": "assets/sample-001-drawing.png",
     "reference": "assets/sample-001-reference.svg",
@@ -7,16 +8,74 @@
   },
   "experiments": [
     {
-      "id": "gha-run-14",
-      "name": "GitHub Actions Run #14 · Hough 基线",
-      "timestamp": "2026-12-24 12:41 UTC",
-      "commit": "0216a9ab11fdbbb044331490e54f0d4ca37ebd65",
-      "status": "原始 SVG 已归档；文件为 Run #14 产物，未做转写或重采样",
-      "output": "assets/experiments/run14-001-best.svg.gz",
-      "note": "原始 SVG 经 gzip 压缩后存储以保留字节；页面解压后显示原始 SVG。近似 2px raster F1 = 0.8848576866698321（非官方总分）。",
-      "sha256": "e20b8f83c756a00132d0ae99325e996a9977baff706d46e53208964f5622879f",
-      "original_bytes": 19590,
-      "storage": "gzip (lossless; browser decompresses before rendering)"
+      "number": 1,
+      "id": "EXP-001",
+      "name": "传统 Hough 基线实验",
+      "method": "Hough 线段检测与几何拟合",
+      "timestamp": "2026-12-24",
+      "status": "SVG 已归档",
+      "summary": "作为后续实验的基线；保存当时最佳输出。",
+      "stages": [
+        {
+          "order": 1,
+          "label": "原始 PNG",
+          "kind": "source"
+        },
+        {
+          "order": 2,
+          "label": "算法输出 SVG",
+          "kind": "svg",
+          "path": "assets/experiments/run14-001-best.svg.gz",
+          "method": "Hough 基线"
+        },
+        {
+          "order": 3,
+          "label": "参考答案 SVG",
+          "kind": "reference"
+        }
+      ],
+      "note": "近似 2px raster F1 = 0.8848576866698321（非官方总分）。"
+    },
+    {
+      "number": 2,
+      "id": "EXP-002",
+      "name": "二维像素点云与线段重建实验",
+      "method": "全像素点云 → Canny/Hough → SVG",
+      "timestamp": "2026-12-25",
+      "status": "中间产物已生成；待逐图发布",
+      "summary": "验证点云是否能保留 PNG 元素，并辅助提取工程几何线条。",
+      "stages": [
+        {
+          "order": 1,
+          "label": "原始 PNG",
+          "kind": "source"
+        },
+        {
+          "order": 2,
+          "label": "中间处理 1：二维像素点云",
+          "kind": "pointcloud",
+          "method": "全前景像素映射为 (x,y,灰度)，不下采样"
+        },
+        {
+          "order": 3,
+          "label": "中间处理 2：线段/圆候选绘制",
+          "kind": "artifact",
+          "method": "Canny + 多尺度 Hough + 共线合并"
+        },
+        {
+          "order": 4,
+          "label": "算法输出 SVG",
+          "kind": "artifact",
+          "method": "由第二阶段几何候选生成 SVG"
+        },
+        {
+          "order": 5,
+          "label": "参考答案 SVG",
+          "kind": "reference"
+        }
+      ],
+      "artifact": "https://github.com/b612071126-rgb/ai4e-2026-datasets/actions/runs/51712585925/artifacts/17818614733",
+      "note": "实验包包含 01_point_cloud.png、02_line_drawing.png、03_pointcloud_reconstructed.svg、03_svg_preview.png 与实验摘要。"
     }
   ]
 }
