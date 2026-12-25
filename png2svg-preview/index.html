@@ -48,7 +48,10 @@ function makeCard(exp,stage){
  if(stage.kind==="source"){url=manifest.source.png;description="原始输入，不做任何处理"}
  if(stage.kind==="reference"){url=manifest.source.reference;description="官方样题参考答案"}
  if(stage.kind==="svg"&&stage.path){url=stage.path;description=stage.method||"算法输出 SVG"}
- if(url){const img=document.createElement("img");img.alt=stage.label;img.src=url;view.appendChild(img);const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=linkText;bar.append(description,a)}
+ if(url){const img=document.createElement("img");img.alt=stage.label;view.appendChild(img);const a=document.createElement("a");a.target="_blank";a.rel="noopener";a.textContent=linkText;bar.append(description,a);
+   if(url.endsWith(".svg.gz")){fetch(url).then(r=>{if(!r.ok)throw Error("SVG gzip 下载失败");return r.arrayBuffer()}).then(buf=>new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text()).then(svg=>{const blob=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));img.src=blob;a.href=blob}).catch(()=>{img.alt="SVG 解压失败，请打开原始文件";a.href=url})}
+   else{img.src=url;a.href=url}
+ }
  else if(stage.kind==="pointcloud"){
    const canvas=document.createElement("canvas");canvas.id="pointCloudCanvas";view.appendChild(canvas);
    bar.innerHTML='<span>全量前景像素点 · 不下采样</span><span>点云由原 PNG 在浏览器中重绘</span>';
