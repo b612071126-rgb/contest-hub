@@ -36,7 +36,18 @@ footer{padding:18px;color:var(--muted);font-size:12px;text-align:center}
 <div class="notice"><b>文件完整性原则：</b>页面直接加载仓库中的 PNG；算法 SVG 以 gzip 无损压缩形式归档，浏览器自动解压后显示原始 SVG，不转成截图、不重采样。查看器只控制屏幕显示比例；点击“打开原文件”可单独查看 SVG 源文件。</div>
 <div class="meta" id="meta"></div>
 <div class="controls"><label for="localSvg">临时查看本地 SVG</label><input id="localSvg" type="file" accept=".svg,image/svg+xml"><span style="font-size:12px;color:#667085">仅在当前浏览器预览，不会上传</span></div><div class="controls"><label for="zoom">统一显示缩放</label><input id="zoom" type="range" min="50" max="250" value="100"><span id="zoomv">100%</span><button id="reset">重置视图</button></div>
-<section class="grid">
+<section class="panel" style="margin:16px 0">
+<div class="panel-head"><strong>点云实验 · 中间过程</strong><span class="chip">001 · 2D pixel cloud</span></div>
+<div class="panel-body">
+<p style="margin:4px 0 10px">由原始 PNG 的全部非白色像素生成二维点云；每个前景像素对应一个坐标点，不做下采样。</p>
+<div class="viewer" style="height:auto;max-height:none;min-height:220px"><canvas id="pointCloud" style="display:block;width:100%;height:auto;background:white"></canvas></div>
+<div class="filebar"><span>314,089 个前景点 · X/Y 为原图像素坐标</span><a href="assets/sample-001-drawing.png" target="_blank" rel="noopener">打开原始 PNG</a></div>
+</div></section>
+<div class="notice" style="margin-top:14px">
+<b>本轮实验的完整中间产物：</b>
+<a href="https://github.com/b612071126-rgb/ai4e-2026-datasets/actions/runs/51712585925/artifacts/17818614733" target="_blank" rel="noopener">打开 GitHub Actions 实验产物 ZIP</a>（包含点云图、线条绘制图、SVG 文件、SVG 栅格预览及实验指标）。
+</div>
+\n<section class="grid">
 <article class="panel"><div class="panel-head"><strong>① 原始输入 PNG</strong><span class="chip">Raster · PNG</span></div><div class="panel-body"><div class="viewer"><img id="png" alt="原始输入 PNG"></div></div><div class="filebar"><span id="pnginfo">原始文件</span><a id="pngopen" target="_blank" rel="noopener">打开原文件</a></div></article>
 <article class="panel"><div class="panel-head"><strong>② 算法输出 SVG</strong><span class="chip">Vector · SVG</span></div><div class="panel-body"><div class="viewer"><img id="pred" alt="算法输出 SVG"></div></div><div class="filebar"><span id="predinfo">等待实验文件</span><a id="predopen" target="_blank" rel="noopener">打开原文件</a></div></article>
 <article class="panel"><div class="panel-head"><strong>③ 官方参考答案 SVG</strong><span class="chip">Reference · SVG</span></div><div class="panel-body"><div class="viewer"><img id="ref" alt="官方参考答案 SVG"></div></div><div class="filebar"><span id="refinfo">参考文件</span><a id="refopen" target="_blank" rel="noopener">打开原文件</a></div></article>
@@ -53,5 +64,25 @@ fetch("manifest.json").then(r=>{if(!r.ok)throw Error("manifest.json 加载失败
 $("zoom").addEventListener("input",e=>{const z=Number(e.target.value)/100;$("zoomv").textContent=e.target.value+"%";document.querySelectorAll(".viewer img").forEach(img=>{img.style.width=(z*100)+"%";img.style.height="auto";img.classList.toggle("zoom",z>1)})});
 $("reset").onclick=()=>{$("zoom").value=100;$("zoom").dispatchEvent(new Event("input"))};
 let localUrl=null;$("localSvg").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(localUrl)URL.revokeObjectURL(localUrl);localUrl=URL.createObjectURL(f);$("pred").src=localUrl;$("predopen").href=localUrl;$("predopen").style.visibility="visible";$("predinfo").textContent=f.name+" · 本地临时预览（未上传）";});
-</script>
+
+// Render every non-white source pixel as a 2D point. This is the full point set,
+// not a sampled thumbnail. The display canvas is scaled only for presentation.
+(async function renderPointCloud(){
+ const canvas=document.getElementById("pointCloud"); if(!canvas)return;
+ const img=new Image(); img.src="assets/sample-001-drawing.png";
+ await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject});
+ const w=img.naturalWidth,h=img.naturalHeight;
+ const src=document.createElement("canvas");src.width=w;src.height=h;
+ const c=src.getContext("2d",{willReadFrequently:true});c.drawImage(img,0,0);
+ const pixels=c.getImageData(0,0,w,h).data;
+ const scale=Math.min(1,1400/w);canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+ const out=canvas.getContext("2d");out.fillStyle="#fff";out.fillRect(0,0,canvas.width,canvas.height);
+ const step=scale<1?1:1;
+ for(let y=0;y<h;y+=step){for(let x=0;x<w;x+=step){
+  const i=(y*w+x)*4;const gray=Math.round(.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2]);
+  if(gray<250){const alpha=(255-gray)/255;out.fillStyle="rgba(35,55,85,"+Math.max(.12,alpha)+")";
+   const px=Math.floor(x*scale),py=Math.floor(y*scale);out.fillRect(px,py,Math.max(1,scale),Math.max(1,scale));}
+ }}
+})();
+\n</script>
 </body></html>
