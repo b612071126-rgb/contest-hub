@@ -1,95 +1,89 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="PNG2SVG 按实验编号归档原始输入、中间处理图、算法 SVG 与参考答案。">
-<title>PNG2SVG 实验索引与预览中心</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="PNG2SVG 实验索引：原始 PNG、中间处理图、算法 SVG 与参考答案。">
+<title>PNG2SVG 实验预览中心</title>
 <style>
 :root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#dce2eb;--blue:#2458d3}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
-header{background:#fff;border-bottom:1px solid var(--line);padding:18px 22px;position:sticky;top:0;z-index:5}.wrap{max-width:1500px;margin:auto}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}h1{font-size:21px;margin:0}p{margin:4px 0;color:var(--muted)}
-main{max-width:1500px;margin:20px auto;padding:0 18px}.notice{background:#eef4ff;border:1px solid #d5e2ff;border-radius:12px;padding:12px 14px;margin-bottom:16px;color:#243b69}
-select,button{font:inherit;border:1px solid var(--line);border-radius:9px;padding:9px 12px;background:white;color:var(--ink)}
-.index{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:14px 0 20px}
-.index-card{background:white;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}.index-card.active{border:2px solid var(--blue);padding:11px}
-.index-card b{display:block}.muted{font-size:12px;color:var(--muted)}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.chip{font-size:12px;padding:5px 9px;border-radius:99px;background:#e9edf4;color:#344054}
-h2{font-size:18px;margin:20px 0 4px}.stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
-.panel-head{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.panel-head strong{font-size:14px}
-.panel-body{padding:10px;background:#fff}.viewer{height:clamp(260px,42vh,560px);display:flex;align-items:center;justify-content:center;overflow:auto;background:#f8fafc;border:1px solid #e8edf4;border-radius:8px}
-.viewer img{display:block;max-width:100%;max-height:100%;object-fit:contain}.viewer canvas{display:block;width:100%;height:auto;background:white}
-.filebar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);flex-wrap:wrap}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px;position:sticky;top:0;z-index:5}.wrap,main{max-width:1400px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-size:19px;margin:0}p{margin:4px 0;color:var(--muted)}main{padding:16px}.notice{background:#eef4ff;border:1px solid #d5e2ff;border-radius:12px;padding:10px 12px;margin-bottom:14px;color:#243b69}
+select{font:inherit;border:1px solid var(--line);border-radius:9px;padding:8px;background:#fff;color:var(--ink)}
+.index{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin:12px 0 18px}.index-card{background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px;text-align:left;cursor:pointer;color:var(--ink)}.index-card.active{border:2px solid var(--blue);padding:10px}
+.index-card b{display:block}.muted{font-size:12px;color:var(--muted)}.chips{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chip{font-size:12px;padding:4px 8px;border-radius:99px;background:#e9edf4;color:#344054}
+h2{font-size:17px;margin:16px 0 2px}.stage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}
+.panel-head{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.panel-head strong{font-size:14px}
+.viewer{min-height:180px;max-height:58vh;display:flex;align-items:center;justify-content:center;overflow:auto;background:#f8fafc;padding:8px}
+.viewer img{display:block;max-width:100%;max-height:56vh;width:auto;height:auto;object-fit:contain}
+.filebar{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:9px 11px;font-size:12px;color:var(--muted);border-top:1px solid var(--line);flex-wrap:wrap}
 a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
-.placeholder{min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;color:var(--muted);gap:8px}
-footer{padding:18px;color:var(--muted);font-size:12px;text-align:center}
-@media(max-width:760px){.stage-grid{grid-template-columns:1fr}.viewer{height:54vh;min-height:300px}}
-</style></head><body>
-<header><div class="wrap top"><div><h1>PNG2SVG 实验索引与预览中心</h1><p>按实验编号归档：原始 PNG → 中间处理图 → 算法 SVG → 参考答案 SVG</p></div><label>选择实验　<select id="experimentSelect"></select></label></div></header>
+.placeholder{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);gap:7px}
+footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:680px){header{padding:12px}h1{font-size:17px}main{padding:12px}.stage-grid{grid-template-columns:1fr;gap:10px}.viewer{min-height:150px;max-height:52vh}.viewer img{max-height:50vh}.index{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.index-card{padding:9px;font-size:13px}}
+</style></head>
+<body>
+<header><div class="wrap top"><div><h1>PNG2SVG 实验预览中心</h1><p>原始 PNG → 中间处理图 → 算法 SVG → 参考答案</p></div><label>实验 <select id="experimentSelect"></select></label></div></header>
 <main>
-<div class="notice"><b>归档规则：</b>每次实验独立编号、独立保存，不覆盖旧结果。每张中间处理图必须标注处理方法；缺少独立图片文件时明确标记，不用其他图冒充。</div>
-<div id="experimentIndex" class="index"></div>
-<div id="experimentMeta" class="chips"></div>
+<div class="notice"><b>说明：</b>预览图用于快速查看；原始数据和完整实验产物仍以独立文件归档为准。</div>
+<div id="experimentIndex" class="index"></div><div id="experimentMeta" class="chips"></div>
 <h2 id="experimentTitle"></h2><p id="experimentSummary"></p>
-<div id="stageGrid" class="stage-grid"></div>
-<div id="experimentNote" class="notice" style="margin-top:16px"></div>
-</main><footer>PNG2SVG Research Viewer · EXP 编号代表独立实验方案；每个实验内的阶段编号代表处理顺序。</footer>
+<div id="stageGrid" class="stage-grid"></div><div id="experimentNote" class="notice" style="margin-top:14px"></div>
+</main><footer>PNG2SVG Research Viewer</footer>
 <script>
 const $=id=>document.getElementById(id);let manifest;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function addLink(bar,url,label){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=label;bar.appendChild(a)}
 function makeCard(exp,stage){
  const card=document.createElement("article");card.className="panel";
  const head=document.createElement("div");head.className="panel-head";
  const title=document.createElement("strong");title.textContent=String(stage.order).padStart(2,"0")+" · "+stage.label;
- const tag=document.createElement("span");tag.className="chip";tag.textContent=stage.method||stage.kind;
- head.append(title,tag);
- const body=document.createElement("div");body.className="panel-body";
- const view=document.createElement("div");view.className="viewer";
- const bar=document.createElement("div");bar.className="filebar";
- let url=null,linkText="打开原文件",description=stage.method||"";
- if(stage.kind==="source"){url=manifest.source.png;description="原始输入，不做任何处理"}
- if(stage.kind==="reference"){url=manifest.source.reference;description="官方样题参考答案"}
- if(stage.kind==="svg"&&stage.path){url=stage.path;description=stage.method||"算法输出 SVG"}
- if(url){const img=document.createElement("img");img.alt=stage.label;view.appendChild(img);const a=document.createElement("a");a.target="_blank";a.rel="noopener";a.textContent=linkText;bar.append(description,a);
-   if(url.endsWith(".svg.gz")){fetch(url).then(r=>{if(!r.ok)throw Error("SVG gzip 下载失败");return r.arrayBuffer()}).then(buf=>new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text()).then(svg=>{const blob=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));img.src=blob;a.href=blob}).catch(()=>{img.alt="SVG 解压失败，请打开原始文件";a.href=url})}
-   else{img.src=url;a.href=url}
- }
- else if(stage.kind==="pointcloud"){
-   const canvas=document.createElement("canvas");canvas.id="pointCloudCanvas";view.appendChild(canvas);
-   bar.innerHTML='<span>全量前景像素点 · 不下采样</span><span>点云由原 PNG 在浏览器中重绘</span>';
+ const tag=document.createElement("span");tag.className="chip";tag.textContent=stage.method||stage.kind;head.append(title,tag);
+ const view=document.createElement("div");view.className="viewer";const bar=document.createElement("div");bar.className="filebar";
+ let url=stage.preview||stage.path||null,desc=stage.method||"";
+ if(stage.kind==="source")url=manifest.source.png;
+ if(stage.kind==="reference")url=manifest.source.reference;
+ if(stage.kind==="svg"&&!stage.path)url=null;
+ if(url){
+   const img=document.createElement("img");img.alt=stage.label;img.loading="lazy";img.decoding="async";img.referrerPolicy="no-referrer";view.appendChild(img);
+   bar.append(document.createTextNode(desc||"预览"));addLink(bar,url,"打开原文件");
+   if(url.endsWith(".svg.gz")){
+     img.alt=stage.label+"（SVG）";
+     fetch(url).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.arrayBuffer()})
+       .then(buf=>new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text())
+       .then(svg=>{const blob=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml"}));img.src=blob;addLink(bar,blob,"查看 SVG")})
+       .catch(()=>{img.alt="SVG 预览加载失败，请打开原文件"});
+   }else img.src=url;
  }else{
    const box=document.createElement("div");box.className="placeholder";
-   box.innerHTML='<b>'+esc(stage.label)+'</b><span>'+esc(description||"该阶段文件已在实验产物包中，尚未单独发布为网页图片。")+'</span><a href="'+esc(exp.artifact||"#")+'" target="_blank" rel="noopener">打开本实验完整产物 ZIP</a>';
-   view.appendChild(box);bar.innerHTML='<span>独立图片待归档</span><span>不以其他阶段图片代替</span>';
+   const b=document.createElement("b");b.textContent=stage.label;const msg=document.createElement("span");
+   msg.textContent=desc||"该阶段文件尚未作为独立预览资源发布。";
+   box.append(b,msg);
+   if(exp.artifact)addLink(box,exp.artifact,"下载完整实验产物 ZIP");
+   view.appendChild(box);bar.textContent="独立预览资源待发布";
  }
- body.append(view);card.append(head,body,bar);return card;
+ card.append(head,view,bar);return card;
 }
 function render(exp){
- $("experimentTitle").textContent=exp.id+" · "+exp.name;
- $("experimentSummary").textContent=exp.summary||"";
- $("experimentMeta").innerHTML="";
- [ "实验编号："+exp.id,"日期："+exp.timestamp,"方法："+exp.method,"状态："+exp.status ].forEach(v=>{const s=document.createElement("span");s.className="chip";s.textContent=v;$("experimentMeta").append(s)});
- $("stageGrid").innerHTML="";exp.stages.forEach(s=>$("stageGrid").append(makeCard(exp,s)));
- $("experimentNote").innerHTML="<b>实验记录：</b>"+esc(exp.note||"暂无补充说明")+(exp.artifact?'　<a href="'+esc(exp.artifact)+'" target="_blank" rel="noopener">完整实验产物 ZIP</a>':"");
- if(exp.stages.some(s=>s.kind==="pointcloud"))drawPointCloud();
- document.querySelectorAll(".index-card").forEach(c=>c.classList.toggle("active",c.dataset.id===exp.id));
- $("experimentSelect").value=exp.id;
+ $("experimentTitle").textContent=exp.id+" · "+exp.name;$("experimentSummary").textContent=exp.summary||"";
+ $("experimentMeta").replaceChildren();
+ ["日期："+(exp.timestamp||"未记录"),"方法："+(exp.method||"未记录"),"状态："+(exp.status||"未记录")].forEach(v=>{const s=document.createElement("span");s.className="chip";s.textContent=v;$("experimentMeta").append(s)});
+ $("stageGrid").replaceChildren();exp.stages.forEach(s=>$("stageGrid").append(makeCard(exp,s)));
+ $("experimentNote").replaceChildren();const strong=document.createElement("b");strong.textContent="实验记录：";$("experimentNote").append(strong,document.createTextNode(exp.note||"暂无补充说明"));
+ if(exp.artifact){$("experimentNote").append(document.createTextNode("　"));addLink($("experimentNote"),exp.artifact,"完整实验产物 ZIP")}
+ document.querySelectorAll(".index-card").forEach(c=>c.classList.toggle("active",c.dataset.id===exp.id));$("experimentSelect").value=exp.id;
 }
-function drawPointCloud(){
- const canvas=$("pointCloudCanvas");if(!canvas)return;
- const img=new Image();img.src=manifest.source.png;
- img.onload=()=>{const w=img.naturalWidth,h=img.naturalHeight,scale=Math.min(1,1300/w);
- canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
- const src=document.createElement("canvas");src.width=w;src.height=h;
- const ctx=src.getContext("2d",{willReadFrequently:true});ctx.drawImage(img,0,0);
- const px=ctx.getImageData(0,0,w,h).data,out=canvas.getContext("2d");
- out.fillStyle="#fff";out.fillRect(0,0,canvas.width,canvas.height);
- for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4,g=.299*px[i]+.587*px[i+1]+.114*px[i+2];if(g<250){out.fillStyle="rgba(35,55,85,"+Math.max(.12,(255-g)/255)+")";out.fillRect(Math.floor(x*scale),Math.floor(y*scale),Math.max(1,scale),Math.max(1,scale));}}
- };
+function init(data){
+ manifest=data;data.experiments.forEach(exp=>{
+  const option=document.createElement("option");option.value=exp.id;option.textContent=exp.id+" · "+exp.name;$("experimentSelect").append(option);
+  const c=document.createElement("button");c.type="button";c.className="index-card";c.dataset.id=exp.id;
+  const b=document.createElement("b");b.textContent=exp.id+" · "+exp.name;const small=document.createElement("span");small.className="muted";small.textContent=(exp.timestamp||"")+" · "+exp.stages.length+" 个阶段";
+  c.append(b,small);c.addEventListener("click",()=>render(exp));$("experimentIndex").append(c);
+ });
+ $("experimentSelect").addEventListener("change",()=>render(data.experiments.find(x=>x.id===$("experimentSelect").value)));
+ render(data.experiments[data.experiments.length-1]);
 }
-function init(data){manifest=data;data.experiments.forEach(exp=>{
- const option=document.createElement("option");option.value=exp.id;option.textContent=exp.id+" · "+exp.name;$("experimentSelect").append(option);
- const c=document.createElement("button");c.type="button";c.className="index-card";c.dataset.id=exp.id;
- c.innerHTML="<b>"+esc(exp.id)+" · "+esc(exp.name)+"</b><span class='muted'>"+esc(exp.timestamp)+" · "+esc(exp.method)+"</span><br><span class='muted'>"+exp.stages.length+" 个展示阶段</span>";
- c.addEventListener("click",()=>render(exp));$("experimentIndex").append(c);
- });$("experimentSelect").addEventListener("change",()=>render(data.experiments.find(x=>x.id===$("experimentSelect").value)));render(data.experiments[data.experiments.length-1]);}
-fetch("manifest.json").then(r=>{if(!r.ok)throw Error("实验索引加载失败");return r.json()}).then(init).catch(e=>$("experimentTitle").textContent=e.message);
+fetch("manifest.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("实验索引加载失败："+r.status);return r.json()}).then(init).catch(e=>$("experimentTitle").textContent=e.message);
 </script></body></html>
