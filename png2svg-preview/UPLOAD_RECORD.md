@@ -133,3 +133,88 @@
 - 本机 API 需要这台电脑保持运行该 Python 脚本；关闭后自动回退到方式二（Token）。重新启动命令：`"D:/AI4E-2026-workspace/envs/png2svg/Scripts/python.exe" "D:/AI4E-2026-workspace/contest-hub-upload/png2svg-preview/tools/contest_hub_upload_api.py"`。
 - 浏览器私有网络策略阻止公网 HTTPS 页直连 127.0.0.1，因此「在原预览页点按钮直接触发本机 API」在本机 Edge 上**未通过**（已改为打开本机页面上传）。
 - **【仍未验证】ChatGPT 实际读取图片**：公开地址已确认匿名 200 且内容正确，但未在 ChatGPT 会话中实际发起读取。
+
+## 10. 独立归档 + 最新图片 + 自动索引升级（2026-12-26）
+
+### 10.1 目标与机制
+
+一次上传同时产出三项结果：**永久独立文件 `NNN.png`**、**固定最新链接 `latest.png`**、**自动追加的 `uploads/manifest.json`**。
+
+- 实现基于 GitHub Git Data API（`blobs` → `trees` → `commits` → `refs`），以 `PATCH /git/refs/heads/<branch>` + `force:false` 做比较并交换（CAS）。**主提交一次包含 `NNN.png`、`latest.png`、`manifest.json` 三项变更**；紧随其后仅有一个回填提交把主提交 SHA 写入该记录的 `commit_sha` 字段（提交无法包含自身 SHA，因此不可能自指）。
+- 下一个编号 = `max(uploads 目录已有 NNN.png 编号, manifest 中所有 id/filename 编号) + 1`，至少三位；写入前确认目标路径不存在，永不覆盖历史归档。CAS 冲突则从头重读分支状态并重新分配编号；manifest 始终读取现有文件后追加，绝不重新初始化。
+- 若新图片字节与仓库中已有 git blob 完全一致（例如把现有 `latest.png` 归档为 `001.png`），直接复用该 blob SHA，不重复上传大文件。
+- `manifest.json` 结构：`version:1`、`latest_id`、以及每条记录的 `id / filename / uploaded_at(UTC) / sha256 / size / mime_type / raw_url / pages_url / commit_sha`（001 额外保留 `source_commit_sha` 指向真实图片最初上传的提交 `e9ad86a984af`）。
+
+### 10.2 保护真实图片（迁移前核查）
+
+- 实施前读取 `main` 的 `uploads` 文件列表：仅有 `latest.png`（blob `ac94152eea99929f00954cfcce3a1972834697d6`，218,791 字节）。
+- 当前真实图片 SHA256：`e7001884b898bb74f3a98eca6e47c9597db14fdc58d2f30f5934dc2df2e6dca8`；`uploaded_at` 取自其原始上传提交 `e9ad86a984af7d14c30cc51eaf9975e43583020f`（`2026-12-26T13:17:28Z`）。
+- 归档 `001.png` 直接复用现有 blob，`latest.png` 未变，逐字节一致；测试图片全部留在独立测试分支 `test/archive-upload-verification`，未覆盖 `main` 的 `latest.png`，未删除历史、未强推。
+
+### 10.3 修改文件列表（main）
+
+| 文件 | 操作 |
+|---|---|
+| `png2svg-preview/uploads/001.png` | 新增，真实图片永久归档（blob `ac94152…`，与 `latest.png` 逐字节一致） |
+| `png2svg-preview/uploads/manifest.json` | 新增，1 条记录（`001`） |
+| `png2svg-preview/index.html` | 升级：最新图片预览、最新编号、历史图片列表、Raw/Pages 链接、SHA256、点击历史查看、复制防缓存最新链接；保留原实验索引与三栏预览 |
+| `png2svg-preview/tools/archive_upload_core.py` | 新增：Python 原子归档核心（Git Data API + CAS + 冲突重算编号 + blob 复用） |
+| `png2svg-preview/tools/archive_upload.js` | 新增：浏览器/Node 同算法上传核心（Web Crypto SHA-256） |
+| `png2svg-preview/tools/archive_upload_cli.py` | 新增：基线归档、上传与完整性校验 CLI |
+| `png2svg-preview/tools/contest_hub_upload_api.py` | 升级：本机 127.0.0.1 API 改为归档模式，支持 `test/*` 独立测试分支 |
+| `png2svg-preview/UPLOAD_RECORD.md` | 追加本节 |
+| `png2svg-preview/README.md` | 更新归档上传说明 |
+| `README.md` | 更新导航页中的上传说明 |
+
+### 10.4 GitHub Commits 与 Pages 部署记录
+
+**main 分支：**
+
+| Commit | 内容 |
+|---|---|
+| `47c0408d725c635d263c2333977ea9d22edccd80` | 归档真实图片为 `001.png` + 新增 `uploads/manifest.json`（`latest.png` 同 blob 未变化） |
+| `fdc52fa51c769951774275f410b2a98492ebd0df` | 回填 `001` 的 `commit_sha` |
+| `c688b823dcce4213c64d6e377bf2bde1f9e96adc` | 升级网页与上传核心（5 个文件） |
+| 文档提交（本节与两处 README） | 见仓库 `main` 最近提交 |
+
+**Pages 构建（`/repos/.../pages/builds` 实测）：** `47c0408d` 一次构建返回 `errored`（Page build failed），随后的 `fdc52fa5` 与 `c688b823` 均为 `built`；线上 `index.html`、`uploads/manifest.json`、`uploads/latest.png`、`uploads/001.png` 均核验为最新版本。
+
+**独立测试分支 `test/archive-upload-verification`（未合并进 main，仅作验收证据）：**
+
+| Commit | 内容 |
+|---|---|
+| `2a770528637f2a14103ae4506d4e70bf75cde8a1` / `bc3450e16ab48929ad5baac7ee25c2e157b372be` | 基线真实图片归档为 `001` / 回填 |
+| `9aa8826a49bd60eb50122cf31b24a661c1807247` / `6820034543f7d805cb7851c00de87cc79620cc9d` | 合成测试图归档为 `002`（同一提交含 `002.png`、`latest.png`、`manifest.json` 三文件）/ 回填 |
+| `fe906179df6d1b23902999f84388e42c8ecd6783` / `6a9191bf1e13159a30a493aa1f103c002ab38a81` | 浏览器 Node 版核心上传为 `003` / 回填 |
+
+### 10.5 当前 main 图片总数、编号与 SHA256 对照
+
+当前 `main` 共 **1 张**归档图片；测试分支共 3 张（001 真实 + 002/003 合成，未合并）。
+
+| 编号 | 永久 Raw URL | SHA256 | 大小 | 与 latest.png 对照 |
+|---|---|---|---|---|
+| `001` | `https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/001.png` | `e7001884b898bb74f3a98eca6e47c9597db14fdc58d2f30f5934dc2df2e6dca8` | 218,791 | 一致（同 git blob `ac94152…`） |
+
+固定最新链接：`https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png`（复制按钮输出 `?v=<近期提交>` 以绕过 CDN 缓存）。
+
+### 10.6 验收测试结果（严格区分已实现 / 已部署 / 已验证）
+
+| 项 | 状态 | 证据 |
+|---|---|---|
+| 1. 当前真实图片成功归档 | 已实现、已部署、已验证 | main `001.png` 匿名 Raw GET 200 / 218,791 字节 / SHA256 `e7001884…`；`latest.png` 同 blob |
+| 2. 上传第二张图片生成独立文件 | 已在测试分支验证 | 测试分支 `002.png` 由 `9aa8826a49bd` 创建，同提交仅含 `002.png`、`latest.png`、`manifest.json` |
+| 3. 第一张仍可通过原 Raw URL 访问 | 已验证 | 测试分支 `001.png` Raw 200 / 218,791 / `e7001884…`；main `001.png` Raw 200 同样通过 |
+| 4. 第二张有独立 Raw URL | 已验证 | 测试分支 `002.png` Raw 200 / 1,654 / `4fdf746c…`；`003.png` Raw 200 / 1,712 / `416977a7…` |
+| 5. latest.png 与第二张 SHA256 一致 | 已在测试分支验证；main 与 001 一致 | 测试分支 `latest.png` == `002`；main `latest.png` == `001` == `e7001884…` |
+| 6. manifest.json 包含两条记录 | 已在测试分支验证（3 条） | 测试分支 manifest `latest_id=003`、连续 `001/002/003`、每条 `commit_sha` 非空；main manifest 1 条 `001` |
+| 7. 页面历史图片列表正常展示 | 已实现、已部署、已验证 | 线上无头浏览器 DOM：`latestIdBadge=001`、历史卡片 `["001"]`、Raw/Pages 链接、SHA256 均正确；离线三记录模拟中历史卡片 `["003","002","001"]`、点击 `001` 正确切换预览 |
+| 8. ChatGPT 通过 Raw URL 读取历史图片 | **未验证** | Raw URL 已验证为公开匿名 200（无需登录、Content-Type `image/png`、SHA 一致），但未在 ChatGPT 会话中实际发起读取 |
+| 9. 原有 PNG2SVG 预览功能未损坏 | 已验证 | 线上 DOM 实验卡片 2 个、阶段面板 5 个、`EXP-002` 标题与三栏预览正常；原实验 `manifest.json` 未改动 |
+
+### 10.7 未完成 / 未验证事项
+
+- **ChatGPT 侧实际读取**未验证（阻塞点在 ChatGPT 外部环境，不是 Raw URL 可访问性）。
+- **浏览器页面填细粒度 Token 的完整上传点击**未端到端复测：浏览器侧 `archive_upload.js` 已用 Node 在测试分支真实运行生成 `003`，Python 本机 API 核心已用测试分支真实运行生成 `002`；二者共用同一 Git Data API 算法，但未再次在网页 UI 中粘贴 Token 走完点击流程。
+- **当前网络代理对大体积 POST 不稳定**：实测 >20 KB 的 `/git/blobs` POST 偶发 400/连接中断，导致全新大图（如 200 KB 以上）首次上传可能需要多次重试；已通过「同内容 blob 复用」规避基线迁移的大 POST，未改变用户真实图片。
+- Pages 构建偶发单次 `errored`（`47c0408d`），后续构建成功并已覆盖；未定位该次失败的底层原因。
+

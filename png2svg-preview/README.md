@@ -19,13 +19,16 @@ The existing `contest-hub` repository is public. Enable GitHub Pages once in Set
 
 GitHub Pages is public on the internet. See the GitHub documentation before publishing sensitive or restricted content.
 
-## Upload the latest image
+## Upload an image (archive + latest + auto index)
 
-The page can upload a PNG / JPG / JPEG / WebP image (≤ 10 MB) directly into `png2svg-preview/uploads/latest.png` via the GitHub Contents API, overwriting the previous image. The stable public URL is:
+Each upload writes three things in one main commit via the GitHub Git Data API:
+1. a permanent numbered file `png2svg-preview/uploads/NNN.png` (never overwrites history),
+2. the fixed latest image `png2svg-preview/uploads/latest.png` (same SHA256 as `NNN.png`),
+3. an appended record in `png2svg-preview/uploads/manifest.json` (`id`, `filename`, `uploaded_at`, `sha256`, `size`, `mime_type`, `raw_url`, `pages_url`, `commit_sha`).
+
+Permanent Raw URL example for the current real image `001.png`:
+`https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/001.png`
+Fixed latest Pages URL:
 `https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png`
 
-GitHub Pages is read-only, so the uploader must paste their own fine-grained token (single repository `contest-hub`, `Contents: Read and write` only) in the page. The token is never written to HTML, JavaScript, repository files, or browser storage. See [UPLOAD_RECORD.md](UPLOAD_RECORD.md) for the design, security rationale, commits, Actions runs and verification evidence.
-
-## 项目管理总览
-
-[打开竞赛项目总览](./dashboard.html)：查看思想记录、实验与 Actions 数量、仓库结构和最近归档活动。
+The page displays the latest image, its id, the history list with SHA256 and Raw links, and preserves the original experiment index and three-stage preview. GitHub Pages is read-only, so the uploader must paste their own fine-grained token (single repository `contest-hub`, `Contents: Read and write` only) in the page, or use the local `127.0.0.1` API. The token is never written to HTML, JavaScript, repository files, or browser storage. See [UPLOAD_RECORD.md](UPLOAD_RECORD.md) section 10 for design, commits, Pages builds and verification evidence.
