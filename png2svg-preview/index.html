@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="PNG2SVG 实验索引：原始 PNG、中间处理图、算法 SVG 与参考答案；支持上传最新图片到 GitHub 仓库。">
+<meta name="description" content="PNG2SVG 实验索引与图片归档：独立编号永久链接、最新图片、manifest 索引与三栏实验预览。">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com http://127.0.0.1:8765; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>PNG2SVG 实验预览中心</title>
 <style>
@@ -24,8 +24,8 @@ a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
 .placeholder{min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--muted);gap:7px}
 footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
 
-.upload-panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;margin:14px 0}
-.upload-panel h2{margin:0 0 4px}.upload-panel p{font-size:13px}
+.upload-panel,.archive-panel{background:#fff;border:1px solid var(--line);border-radius:13px;padding:14px;margin:14px 0}
+.upload-panel h2,.archive-panel h2{margin:0 0 4px}.upload-panel p,.archive-panel p{font-size:13px}
 .upload-steps{font-size:12px;color:#243b69;background:#eef4ff;border:1px solid #d5e2ff;border-radius:9px;padding:9px 11px;margin:10px 0}
 .upload-steps ol{margin:4px 0 0;padding-left:20px}.upload-steps li{margin:3px 0}
 .upload-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
@@ -40,15 +40,27 @@ footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
 .upload-result img{display:block;max-width:100%;max-height:65vh;object-fit:contain;margin:6px 0}
 .upload-result a{display:block;margin:4px 0}
 .upload-meta{font-size:12px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
-@media(max-width:680px){.upload-controls{grid-template-columns:1fr}.upload-token-row{grid-template-columns:1fr}}
+.badge{display:inline-block;padding:3px 9px;border-radius:99px;background:#2458d3;color:#fff;font-weight:700;font-size:13px}
+code{font-size:12px;background:#f2f4f8;padding:1px 4px;border-radius:4px;overflow-wrap:anywhere}
+.archive-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.history-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:9px;margin-top:10px}
+.history-card{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fbfcfe;text-align:left;cursor:pointer;color:var(--ink);min-width:0}
+.history-card.active{border:2px solid var(--blue);padding:9px}
+.history-card b{display:block;font-size:14px}
+.history-card .muted{display:block;margin-top:3px;overflow-wrap:anywhere}
+.history-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+.history-detail{margin-top:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.history-detail .filebar{display:flex;flex-wrap:wrap;gap:8px}
+.sha{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#344054;overflow-wrap:anywhere}
+@media(max-width:680px){.upload-controls{grid-template-columns:1fr}.upload-token-row{grid-template-columns:1fr}.stage-grid{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header><div class="wrap top"><div><h1>PNG2SVG 实验预览中心</h1><p>原始 PNG → 中间处理图 → 算法 SVG → 参考答案</p><p><a href="./dashboard.html">打开竞赛项目总览：思想记录 · 实验数量 · Actions运行 · 仓库结构 →</a></p></div><label>实验 <select id="experimentSelect"></select></label></div></header>
+<header><div class="wrap top"><div><h1>PNG2SVG 实验预览中心</h1><p>原始 PNG → 中间处理图 → 算法 SVG → 参考答案；图片独立归档与最新链接</p></div><label>实验 <select id="experimentSelect"></select></label></div></header>
 <main>
-<div class="notice"><b>说明：</b>预览图用于快速查看；原始数据和完整实验产物仍以独立文件归档为准。</div>
+<div class="notice"><b>说明：</b>每次上传生成独立的 <code>NNN.png</code> 永久归档、同步覆盖 <code>latest.png</code>，并在 <code>uploads/manifest.json</code> 追加记录；历史图片不会被覆盖。原始数据和完整实验产物仍以独立文件归档为准。</div>
 <section class="upload-panel" aria-labelledby="uploadTitle">
- <h2 id="uploadTitle">上传最新图片（保存到 GitHub 仓库）</h2>
- <p>图片会覆盖写入 <code>png2svg-preview/uploads/latest.png</code>，原预览页与公开图片地址都会显示这张图。支持 PNG / JPG / JPEG / WebP，最大 10 MB。</p>
+ <h2 id="uploadTitle">上传图片（独立归档 + 最新图片 + 自动索引）</h2>
+ <p>一次上传同时写入 <code>png2svg-preview/uploads/NNN.png</code>、<code>latest.png</code> 与 <code>manifest.json</code>（同一次主提交）。支持 PNG / JPG / JPEG / WebP，最大 10 MB。</p>
  <div class="upload-steps">
   <b>方式一（本机 API，无需 Token，推荐）：</b>在本机运行 <code>contest_hub_upload_api.py</code>（只监听 <code>127.0.0.1:8765</code>，凭证来自本机 gh 已登录会话，不落盘、不进网页），然后打开 <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener">http://127.0.0.1:8765/</a> 选图上传，成功后本页刷新即显示新图。受浏览器私有网络访问策略限制，公网 HTTPS 页面通常无法直接调用 <code>127.0.0.1</code>，因此推荐用本机页面上传。
   <br><b>方式二（跨设备备用）：</b>GitHub Pages 是只读静态托管，不能匿名写入仓库；本页不保存、不硬编码任何 Token。若本机 API 未运行，需自行创建<a href="https://github.com/settings/personal-access-tokens/new?repo=b612071126-rgb%2Fcontest-hub" target="_blank" rel="noopener">仅针对 contest-hub 的细粒度 Token</a>（Repository access 只选 <code>contest-hub</code>，Permissions 只给 <code>Contents: Read and write</code>），填入下方输入框（仅当前标签页内存，用完可点「清除令牌」或随时在 GitHub 撤销）。
@@ -56,39 +68,60 @@ footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
  <form id="imageUploadForm">
   <div class="upload-controls">
    <input id="imageFile" name="file" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" required aria-label="选择图片">
-   <button id="uploadButton" type="submit">上传并显示</button>
+   <button id="uploadButton" type="submit">上传并归档</button>
   </div>
   <div class="upload-token-row">
    <input id="githubToken" type="password" placeholder="粘贴你自己的细粒度 Token（github_pat_...），仅本次内存使用" autocomplete="off" spellcheck="false" aria-label="GitHub 细粒度访问令牌">
    <button id="clearTokenButton" class="secondary" type="button">清除令牌</button>
   </div>
  </form>
- <div id="uploadStatus" class="upload-status" role="status">正在读取最新图片……</div>
+ <div id="uploadStatus" class="upload-status" role="status">正在读取图片归档索引……</div>
  <div class="upload-result" id="sharedImagePanel">
   <img id="sharedImage" alt="最近上传的图片" style="display:none">
   <div id="sharedImageEmpty">仓库中还没有 <code>latest.png</code>，上传后这里会显示图片。</div>
   <div class="upload-meta">
-   稳定公开图片地址：<a id="publicImageLink" href="https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png" target="_blank" rel="noopener">https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png</a>
-   <button id="copyUrlButton" class="secondary" type="button" style="padding:3px 8px;font-size:12px;margin-left:6px">复制链接</button>
+   固定最新图片地址：<a id="publicImageLink" href="https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png" target="_blank" rel="noopener">https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png</a>
+   <button id="copyUrlButton" class="secondary" type="button" style="padding:3px 8px;font-size:12px;margin-left:6px">复制防缓存链接</button>
   </div>
   <div id="commitInfo" class="upload-meta"></div>
  </div>
 </section>
+
+<section class="archive-panel" aria-labelledby="archiveTitle">
+ <div class="archive-head"><h2 id="archiveTitle">图片归档索引</h2><span>最新编号：<span id="latestIdBadge" class="badge">—</span></span></div>
+ <p id="latestMeta" class="upload-meta">正在读取 uploads/manifest.json……</p>
+ <div class="upload-meta" id="latestLinks"></div>
+ <h2 style="font-size:15px">历史图片列表（点击查看详情与独立链接）</h2>
+ <div id="historyList" class="history-grid"></div>
+ <div id="historyDetail" class="history-detail" style="display:none">
+  <div class="panel-head"><strong id="historyPreviewTitle"></strong><span class="chip">历史归档</span></div>
+  <div class="viewer"><img id="historyPreviewImg" alt="历史归档图片"></div>
+  <div class="filebar" id="historyPreviewMeta"></div>
+  <div class="filebar" id="historyPreviewLinks"></div>
+ </div>
+</section>
+
 <div id="experimentIndex" class="index"></div><div id="experimentMeta" class="chips"></div>
 <h2 id="experimentTitle"></h2><p id="experimentSummary"></p>
 <div id="stageGrid" class="stage-grid"></div><div id="experimentNote" class="notice" style="margin-top:14px"></div>
 </main><footer>PNG2SVG Research Viewer</footer>
+<script src="tools/archive_upload.js"></script>
 <script>
 const $=id=>document.getElementById(id);let manifest;
 const OWNER="b612071126-rgb",REPO="contest-hub",BRANCH="main";
-const UPLOAD_PATH="png2svg-preview/uploads/latest.png";
-const API_URL="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+UPLOAD_PATH;
-const PUBLIC_URL="https://"+OWNER+".github.io/"+REPO+"/"+UPLOAD_PATH;
+const UPLOAD_DIR="png2svg-preview/uploads";
+const LATEST_PATH=UPLOAD_DIR+"/latest.png";
+const MANIFEST_PATH=UPLOAD_DIR+"/manifest.json";
+const API_URL="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+LATEST_PATH;
+const PAGES_BASE=(location.pathname.startsWith("/"+REPO+"/")?(location.origin+"/"+REPO):("https://"+OWNER+".github.io/"+REPO));
+const RAW_BASE="https://raw.githubusercontent.com/"+OWNER+"/"+REPO;
+const PUBLIC_URL=PAGES_BASE+"/"+LATEST_PATH;
+const MANIFEST_URL=PAGES_BASE+"/"+MANIFEST_PATH;
 const LOCAL_API="http://127.0.0.1:8765";
 const MAX_BYTES=10*1024*1024,MAX_PNG_BYTES=20*1024*1024;
 const ALLOWED_TYPES=new Set(["image/png","image/jpeg","image/webp"]);
 const GH_HEADERS={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
-let uploadToken="";
+let uploadToken="",latestCommitSha="",archiveManifestVersion="";
 $("publicImageLink").textContent=PUBLIC_URL;$("publicImageLink").href=PUBLIC_URL;
 function setUploadStatus(message,isError=false){const el=$("uploadStatus");el.textContent=message;el.style.color=isError?"#b42318":"var(--muted)"}
 function apiError(res,data){
@@ -104,10 +137,10 @@ async function tryLocalApi(file){
   const h=await fetch(LOCAL_API+"/health",{cache:"no-store"});
   if(!h.ok)return null;
   const d=await h.json();
-  if(!d||!d.ok||d.repo!==OWNER+"/"+REPO||d.target!==UPLOAD_PATH)return null;
+  if(!d||!d.ok||d.repo!==OWNER+"/"+REPO||d.upload_dir!==UPLOAD_DIR||d.manifest!==MANIFEST_PATH)return null;
  }catch{return null}
- const b64=bytesToBase64(new Uint8Array(await file.arrayBuffer()));
- const res=await fetch(LOCAL_API+"/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:file.name,content_b64:b64}),cache:"no-store"});
+ const b64=ArchiveUpload.bytesToBase64(new Uint8Array(await file.arrayBuffer()));
+ const res=await fetch(LOCAL_API+"/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:file.name,content_b64:b64,branch:BRANCH}),cache:"no-store"});
  let data=null;try{data=await res.json()}catch{}
  if(!res.ok||!data||!data.ok)throw Error((data&&data.error)||("本机 API HTTP "+res.status));
  return data;
@@ -118,31 +151,74 @@ function showCommittedImage(version,commitSha,commitUrl){
  img.onload=()=>{img.style.display="block";empty.style.display="none"};
  img.src=PUBLIC_URL+"?v="+encodeURIComponent(version);
  if(commitSha){
+  latestCommitSha=commitSha;
   $("commitInfo").textContent="";
   $("commitInfo").append(document.createTextNode("最近提交："));
   const a=document.createElement("a");a.href=commitUrl||("https://github.com/"+OWNER+"/"+REPO+"/commit/"+commitSha);a.target="_blank";a.rel="noopener";a.textContent=commitSha.slice(0,12);
   $("commitInfo").append(a);
  }
 }
+function linkEl(url,label){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=label;return a}
+function renderHistoryDetail(rec){
+ $("historyDetail").style.display="block";
+ $("historyPreviewTitle").textContent=rec.id+" · "+rec.filename;
+ const img=$("historyPreviewImg");
+ img.src=rec.pages_url+"?v="+encodeURIComponent(rec.commit_sha||rec.id);
+ img.alt=rec.filename;
+ const meta=$("historyPreviewMeta");meta.replaceChildren();
+ meta.append(document.createTextNode("SHA256："+rec.sha256));
+ const bar=$("historyPreviewLinks");bar.replaceChildren();
+ bar.append(linkEl(rec.raw_url,"Raw GitHub 原图"),linkEl(rec.pages_url,"GitHub Pages 原图"));
+ if(rec.commit_sha)bar.append(linkEl("https://github.com/"+OWNER+"/"+REPO+"/commit/"+rec.commit_sha,"对应提交 "+rec.commit_sha.slice(0,12)));
+ document.querySelectorAll(".history-card").forEach(c=>c.classList.toggle("active",c.dataset.id===rec.id));
+}
+function renderArchive(data,versionHint){
+ const images=Array.isArray(data.images)?data.images:[];
+ const latest=images.find(r=>r.id===data.latest_id)||images[images.length-1]||null;
+ $("latestIdBadge").textContent=latest?latest.id:"—";
+ const lm=$("latestMeta");lm.replaceChildren();
+ if(!latest){lm.textContent="仓库中暂无归档图片记录。";$("historyList").replaceChildren();return}
+ const version=versionHint||latest.commit_sha||String(Math.floor(Date.now()/60000));
+ if(latest.commit_sha)latestCommitSha=latest.commit_sha;
+ lm.append(document.createTextNode("最新图片："+latest.filename+" · "+latest.size+" 字节 · "+latest.uploaded_at+" · SHA256 "));
+ const sha=document.createElement("span");sha.className="sha";sha.textContent=latest.sha256;lm.append(sha);
+ const links=$("latestLinks");links.replaceChildren();
+ links.append(document.createTextNode("独立 Raw 链接："),linkEl(latest.raw_url,latest.raw_url));
+ links.append(document.createElement("br"));
+ links.append(document.createTextNode("独立 Pages 链接："),linkEl(latest.pages_url+"?v="+encodeURIComponent(version),latest.pages_url+"?v="+encodeURIComponent(version)));
+ if(!latestCommitSha)showCommittedImage(version,latest.commit_sha||"","");
+ const list=$("historyList");list.replaceChildren();
+ images.slice().reverse().forEach(rec=>{
+  const card=document.createElement("button");card.type="button";card.className="history-card";card.dataset.id=rec.id;
+  const b=document.createElement("b");b.textContent=rec.id+" · "+rec.filename+(rec.id===latest.id?"（最新）":"");
+  const m=document.createElement("span");m.className="muted";m.textContent=rec.uploaded_at+" · "+rec.size+" 字节";
+  const s=document.createElement("span");s.className="sha";s.textContent="SHA256 "+rec.sha256;
+  card.append(b,m,s);
+  const d=document.createElement("div");d.className="history-links";d.append(linkEl(rec.raw_url,"Raw 原图"));
+  card.append(d);
+  card.addEventListener("click",()=>renderHistoryDetail(rec));
+  list.append(card);
+ });
+ renderHistoryDetail(latest);
+}
+async function loadArchive(versionHint){
+ const v=versionHint||String(Math.floor(Date.now()/60000));
+ try{
+  const res=await fetch(MANIFEST_URL+"?v="+encodeURIComponent(v),{cache:"no-store"});
+  if(!res.ok)throw Error("HTTP "+res.status);
+  const data=await res.json();
+  renderArchive(data,versionHint);
+  setUploadStatus("已加载图片归档索引："+(data.images||[]).length+" 张；重新打开页面会按参数刷新缓存。");
+ }catch(e){
+  setUploadStatus("归档索引读取失败："+e.message+"（latest.png 仍可显示）",true);
+  showCommittedImage(v,null,"");
+ }
+}
 async function loadLatestImage(){
  // 不使用未认证的 GitHub API 读取提交历史，避免共享 IP 触发 60 次/小时限流；
  // 按分钟变更查询参数绕过浏览器与 CDN 缓存。
  showCommittedImage(String(Math.floor(Date.now()/60000)),null,"");
- setUploadStatus("已加载仓库中最新图片；重新打开页面会按分钟参数刷新缓存。");
-}
-async function getShaForUpdate(token){
- const res=await fetch(API_URL,{headers:Object.assign({},GH_HEADERS,{Authorization:"Bearer "+token}),cache:"no-store"});
- if(res.status===404)return null;
- let data=null;try{data=await res.json()}catch{}
- if(!res.ok)throw Error(apiError(res,data));
- return data&&data.sha?data.sha:null;
-}
-function bytesToBase64(bytes){
- const chunk=0x8000;let out="";
- for(let i=0;i<bytes.length;i+=chunk){
-  out+=String.fromCharCode.apply(null,bytes.subarray(i,i+chunk));
- }
- return btoa(out);
+ await loadArchive();
 }
 function checkMagic(bytes){
  const png=[0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a];
@@ -164,8 +240,8 @@ async function toPngIfNeeded(file,magic){
 async function waitForPages(commitSha){
  for(let i=0;i<20;i++){
   try{
-   const res=await fetch(PUBLIC_URL+"?v="+encodeURIComponent(commitSha)+"&probe="+Date.now(),{cache:"no-store"});
-   if(res.ok)return true;
+   const res=await fetch(MANIFEST_URL+"?v="+encodeURIComponent(commitSha)+"&probe="+Date.now(),{cache:"no-store"});
+   if(res.ok){const d=await res.json();if(d&&d.latest_id)return true}
   }catch{}
   await new Promise(r=>setTimeout(r,5000));
  }
@@ -198,40 +274,29 @@ $("imageUploadForm").addEventListener("submit",async event=>{
   const local=await tryLocalApi(file);
   if(local){
    showCommittedImage(local.commit_sha,local.commit_sha,local.commit_url);
-   setUploadStatus("本机 API 提交成功："+local.commit_sha.slice(0,12)+"。正在等待 GitHub Pages 部署……");
+   setUploadStatus("归档成功："+local.filename+"（提交 "+local.commit_sha.slice(0,12)+"）。正在等待 GitHub Pages 部署……");
    const deployed=await waitForPages(local.commit_sha);
-   if(deployed)setUploadStatus("上传成功：GitHub 提交 "+local.commit_sha.slice(0,12)+" 已部署，页面已显示最新图片（本机 API，无需 Token）。");
+   await loadArchive(local.manifest_commit_sha||local.commit_sha);
+   if(deployed)setUploadStatus("上传成功：已归档 "+local.filename+"，latest.png 与 manifest.json 同步更新（本机 API，无需 Token）。");
    else setUploadStatus("GitHub 提交成功（"+local.commit_sha.slice(0,12)+"），但 Pages 部署尚未生效；请稍后刷新页面，不要重复提交。",true);
    return;
   }
   const prepared=await toPngIfNeeded(file,magic);
   setUploadStatus("正在提交到 GitHub（"+(prepared.converted?"已转为 PNG":"原始 PNG")+"，"+prepared.bytes.length+" 字节）……");
-  const content=bytesToBase64(prepared.bytes);
-  let sha=await getShaForUpdate(authToken);
-  let data=null;
-  for(let attempt=0;attempt<2;attempt++){
-   const body={message:"chore(png2svg-preview): update latest uploaded image",content,branch:BRANCH};
-   if(sha)body.sha=sha;
-   const res=await fetch(API_URL,{method:"PUT",headers:Object.assign({},GH_HEADERS,{Authorization:"Bearer "+authToken,"Content-Type":"application/json"}),body:JSON.stringify(body),cache:"no-store"});
-   let parsed=null;try{parsed=await res.json()}catch{}
-   if(res.status===409&&attempt===0){sha=await getShaForUpdate(authToken);continue}
-   if(!res.ok)throw Error(apiError(res,parsed));
-   data=parsed;break;
-  }
-  const commitSha=data&&data.commit&&data.commit.sha?data.commit.sha:"";
-  const commitUrl=data&&data.commit&&data.commit.html_url?data.commit.html_url:"";
-  if(!commitSha)throw Error("GitHub 返回成功但未包含 commit SHA，请勿视为上传成功。");
-  showCommittedImage(commitSha,commitSha,commitUrl);
-  setUploadStatus("GitHub 提交成功："+commitSha.slice(0,12)+"。正在等待 GitHub Pages 部署……");
-  const deployed=await waitForPages(commitSha);
-  if(deployed)setUploadStatus("上传成功：GitHub 提交 "+commitSha.slice(0,12)+" 已部署，页面已显示最新图片。");
-  else setUploadStatus("GitHub 提交成功（"+commitSha.slice(0,12)+"），但 Pages 部署尚未生效；请稍后刷新页面，不要重复提交。",true);
+  const result=await ArchiveUpload.uploadWithToken({bytes:prepared.bytes,token:authToken,branch:BRANCH});
+  showCommittedImage(result.commit_sha,result.commit_sha,result.commit_url);
+  setUploadStatus("归档成功："+result.filename+"（提交 "+result.commit_sha.slice(0,12)+"）。正在等待 GitHub Pages 部署……");
+  const deployed=await waitForPages(result.commit_sha);
+  await loadArchive(result.manifest_commit_sha||result.commit_sha);
+  if(deployed)setUploadStatus("上传成功：已归档 "+result.filename+"，latest.png 与 manifest.json 同步更新。");
+  else setUploadStatus("GitHub 提交成功（"+result.commit_sha.slice(0,12)+"），但 Pages 部署尚未生效；请稍后刷新页面，不要重复提交。",true);
  }catch(e){setUploadStatus("上传失败："+e.message,true)}
  finally{button.disabled=false}
 });
 $("clearTokenButton").addEventListener("click",()=>{uploadToken="";$("githubToken").value="";setUploadStatus("令牌已从当前页面内存清除。")});
 $("copyUrlButton").addEventListener("click",async()=>{
- try{await navigator.clipboard.writeText(PUBLIC_URL);setUploadStatus("稳定图片地址已复制。")}
+ const url=PUBLIC_URL+"?v="+encodeURIComponent(latestCommitSha||String(Math.floor(Date.now()/60000)));
+ try{await navigator.clipboard.writeText(url);setUploadStatus("防缓存最新图片地址已复制："+url)}
  catch{setUploadStatus("复制失败，请手动选择上方链接。",true)}
 });
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
