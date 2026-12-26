@@ -1,0 +1,119 @@
+{
+  "schema_version": "1.0",
+  "project": "AI4E-2026 竞赛研发总览",
+  "updated_at": "2026-12-26T22:17:30+08:00",
+  "source": "从私有主仓库的管理索引生成的公开摘要快照；不包含私有数据、原始样本、内部指标或访问凭据。",
+  "counts": {
+    "idea_records": 17,
+    "preview_experiment_records": 2,
+    "registered_experiment_archives": 1,
+    "audited_actions_runs": 26,
+    "algorithm_related_runs": 18,
+    "management_and_maintenance_runs": 8,
+    "audited_workflow_definitions": 4,
+    "note": "不同统计口径分开显示；Actions运行次数不等于实验项数。"
+  },
+  "repositories": [
+    {
+      "id": "REPO-MAIN",
+      "name": "ai4e-2026-datasets",
+      "visibility": "private",
+      "role": "主控仓库：竞赛数据、思想档案、实验索引、证据索引、管理规则。",
+      "url": "https://github.com/b612071126-rgb/ai4e-2026-datasets",
+      "structure": [
+        {
+          "path": ".github/workflows",
+          "description": "GitHub Actions 自动化工作流"
+        },
+        {
+          "path": "cad2bim/",
+          "description": "CAD2BIM 赛道数据与资料"
+        },
+        {
+          "path": "png2svg/",
+          "description": "PNG2SVG 赛道数据、代码与实验资料"
+        },
+        {
+          "path": "docs/",
+          "description": "原始思想记录、方向决策与技术补充"
+        },
+        {
+          "path": "runs/",
+          "description": "运行记录与归档入口"
+        },
+        {
+          "path": "repository-manager/",
+          "description": "总索引、实验登记、思想登记、证据与活动日志"
+        },
+        {
+          "path": "checksums.sha256",
+          "description": "数据完整性校验清单"
+        }
+      ]
+    },
+    {
+      "id": "REPO-REPORTS",
+      "name": "workbuddy-hunyuan-4.1-flash001-sample-report-experiment",
+      "visibility": "private",
+      "role": "实验报告、跨模型对比、SVG与阶段性产物。",
+      "url": "https://github.com/b612071126-rgb/workbuddy-hunyuan-4.1-flash001-sample-report-experiment",
+      "structure": [
+        {
+          "path": "reports/",
+          "description": "实验报告与评估说明"
+        },
+        {
+          "path": "artifacts/",
+          "description": "实验产物与对比文件"
+        },
+        {
+          "path": "manifests/",
+          "description": "文件清单与归档索引"
+        }
+      ],
+      "structure_note": "公开摘要仅展示职责层级；目录为概括性导航，不代表完整文件清单。"
+    },
+    {
+      "id": "REPO-HUB",
+      "name": "contest-hub",
+      "visibility": "public",
+      "role": "公开竞赛导航、PNG2SVG图片预览与项目管理总览页面。",
+      "url": "https://github.com/b612071126-rgb/contest-hub",
+      "pages_url": "https://b612071126-rgb.github.io/contest-hub/",
+      "structure": [
+        {
+          "path": "index.html",
+          "description": "竞赛与学习导航首页"
+        },
+        {
+          "path": "png2svg-preview/",
+          "description": "PNG/SVG 实验预览、图片上传与项目总览"
+        },
+        {
+          "path": "tools/",
+          "description": "网站检查与辅助工具"
+        }
+      ]
+    }
+  ],
+  "recent_activities": [
+    {
+      "activity_id": "ACT-20261226-001",
+      "date": "2026-12-26",
+      "summary": "归档 PNG2SVG 重大思想转变的16条原始思考与结构化说明。",
+      "status": "已记录",
+      "repo": "ai4e-2026-datasets",
+      "path": "docs/2026-12-26-重大思想转变与实验方向调整.md",
+      "url": "https://github.com/b612071126-rgb/ai4e-2026-datasets/blob/main/docs/2026-12-26-%E9%87%8D%E5%A4%A7%E6%80%9D%E6%83%B3%E8%BD%AC%E5%8F%98%E4%B8%8E%E5%AE%9E%E9%AA%8C%E6%96%B9%E5%90%91%E8%B0%83%E6%95%B4.md"
+    },
+    {
+      "activity_id": "ACT-20261226-002",
+      "date": "2026-12-26",
+      "summary": "补充标准双开门五点锚点、建筑逻辑先验与待验证实验。",
+      "status": "已记录",
+      "repo": "ai4e-2026-datasets",
+      "path": "docs/2026-12-26-锚点思路补充-双开门五点约束与建筑逻辑.md",
+      "url": "https://github.com/b612071126-rgb/ai4e-2026-datasets/blob/main/docs/2026-12-26-%E9%94%9A%E7%82%B9%E6%80%9D%E8%B7%AF%E8%A1%A5%E5%85%85-%E5%8F%8C%E5%BC%80%E9%97%A8%E4%BA%94%E7%82%B9%E7%BA%A6%E6%9D%9F%E4%B8%8E%E5%BB%BA%E7%AD%91%E9%80%BB%E8%BE%91.md"
+    }
+  ]
+}
