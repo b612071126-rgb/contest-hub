@@ -97,7 +97,7 @@ function setUploadStatus(message,isError=false){const el=$("uploadStatus");el.te
 function apiError(res,data){
  const msg=(data&&data.message)?String(data.message):"HTTP "+res.status;
  if(res.status===401)return "GitHub 授权失败（401）：Token 无效或已过期。";
- if(res.status===403)return "GitHub 拒绝写入（403）："+(/rate limit/i.test(msg)?"API 速率超限，请稍后重试。":"请确认 Token 仅授权 contest-hub 且具备 Contents: Read and write 权限；"+msg);
+ if(res.status===403)return "GitHub 拒绝写入（403）："+(/rate limit/i.test(msg)?"API 速率超限，请稍后重试。":/Resource not accessible by personal access token/i.test(msg)?"这枚 Token 对 contest-hub 没有 Contents 写权限。请核对：① Resource owner 为 b612071126-rgb；② Repository access 勾选 contest-hub；③ Repository permissions → Contents 为 Read and write。修改后建议重新生成 Token 并点「清除令牌」再粘贴。":"请确认 Token 仅授权 contest-hub 且具备 Contents: Read and write 权限；"+msg);
  if(res.status===404)return "目标仓库或路径不可写（404）：请检查 Token 的仓库访问范围；"+msg;
  if(res.status===422)return "GitHub 校验未通过（422）："+msg;
  return "GitHub 请求失败（"+res.status+"）："+msg;
