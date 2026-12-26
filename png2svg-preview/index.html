@@ -50,7 +50,7 @@ footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
  <h2 id="uploadTitle">上传最新图片（保存到 GitHub 仓库）</h2>
  <p>图片会覆盖写入 <code>png2svg-preview/uploads/latest.png</code>，原预览页与公开图片地址都会显示这张图。支持 PNG / JPG / JPEG / WebP，最大 10 MB。</p>
  <div class="upload-steps">
-  <b>方式一（本机优先，无需 Token）：</b>在本机运行 <code>contest_hub_upload_api.py</code>（只监听 <code>127.0.0.1:8765</code>，使用本机 gh 已登录会话，凭证不落盘、不进网页）。检测到该服务时，选图点「上传并显示」即自动写入仓库，Token 输入框可留空；也可直接打开 <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener">http://127.0.0.1:8765/</a> 上传。
+  <b>方式一（本机 API，无需 Token，推荐）：</b>在本机运行 <code>contest_hub_upload_api.py</code>（只监听 <code>127.0.0.1:8765</code>，凭证来自本机 gh 已登录会话，不落盘、不进网页），然后打开 <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener">http://127.0.0.1:8765/</a> 选图上传，成功后本页刷新即显示新图。受浏览器私有网络访问策略限制，公网 HTTPS 页面通常无法直接调用 <code>127.0.0.1</code>，因此推荐用本机页面上传。
   <br><b>方式二（跨设备备用）：</b>GitHub Pages 是只读静态托管，不能匿名写入仓库；本页不保存、不硬编码任何 Token。若本机 API 未运行，需自行创建<a href="https://github.com/settings/personal-access-tokens/new?repo=b612071126-rgb%2Fcontest-hub" target="_blank" rel="noopener">仅针对 contest-hub 的细粒度 Token</a>（Repository access 只选 <code>contest-hub</code>，Permissions 只给 <code>Contents: Read and write</code>），填入下方输入框（仅当前标签页内存，用完可点「清除令牌」或随时在 GitHub 撤销）。
  </div>
  <form id="imageUploadForm">
@@ -182,7 +182,7 @@ $("imageUploadForm").addEventListener("submit",async event=>{
   setUploadStatus("Token 中含有中文、全角或不可见字符：HTTP 请求头只接受纯英文 ASCII 字符。请重新从 GitHub 复制以 github_pat_ 开头的令牌，不要带中文提示、引号或空格。",true);
   return;
  }
- if(!token&&!uploadToken){setUploadStatus("请先在下方输入你自己的 contest-hub 细粒度 Token（仅 Contents: Read and write）。本页不保存任何 Token。",true);return}
+ if(!token&&!uploadToken){setUploadStatus("本机 API 未连接。请打开 http://127.0.0.1:8765/ 免 Token 上传，或在下方输入你自己的 contest-hub 细粒度 Token（仅 Contents: Read and write）。本页不保存任何 Token。",true);return}
  const authToken=token||uploadToken;
  if(!authToken.startsWith("github_pat_")){
   setUploadStatus("Token 格式不像 GitHub 细粒度令牌（应以 github_pat_ 开头）。请确认复制的是完整的细粒度 Token，不要包含说明文字。",true);

@@ -80,13 +80,56 @@
 ## 7. 尚未解决的问题 / 未验证项
 
 - **【未验证】ChatGPT 实际读取图片**：已验证图片为公开静态 URL、无需登录即可匿名读取且内容与上传文件一致，但没有在 ChatGPT 会话中实际发起读取，不能声称已通过 ChatGPT 验收。
-- **上传需使用者本人授权**：由于 GitHub Pages 只读且不允许匿名写入，用户首次上传前需自行创建仅授权 `contest-hub`、仅 `Contents: Read and write` 的细粒度 Token 并粘贴到页面。Token 不会进入仓库源码或聊天记录；如不希望使用个人 Token，只能引入外部后端（本任务明确禁止）。
+- **上传需使用者本人授权（跨设备场景）**：由于 GitHub Pages 只读且不允许匿名写入，跨设备上传需自行创建仅授权 `contest-hub`、仅 `Contents: Read and write` 的细粒度 Token 并粘贴到页面。Token 不会进入仓库源码或聊天记录。本机免 Token 替代方案见第 9 节。
 - **Git 历史体积**：虽然目录只保留一张 `latest.png`，每次覆盖仍会在 Git 历史中留下 blob，长期高频上传会使仓库体积增长。
 - **Pages 部署延迟**：提交通常数十秒内生效；若超时，页面会明确提示「提交成功但 Pages 尚未生效」，不会假报成功。
 
-## 8. 如何使用
+## 8. 如何使用（方式二：跨设备 Token 上传）
 
 1. 打开 `https://b612071126-rgb.github.io/contest-hub/png2svg-preview/`
 2. 点击页面中的「仅针对 contest-hub 的细粒度 Token」链接，Repository access 仅选 `contest-hub`，Permissions 仅选 `Contents: Read and write`，生成并复制 Token。
 3. 在页面选择 PNG / JPG / JPEG / WebP（≤10 MB），粘贴 Token，点击「上传并显示」。
 4. 成功后页面显示最新图片与 commit 链接；复制稳定公开地址 `https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png` 即可给外部读者（含 ChatGPT）访问。
+
+## 9. 补充：本机 127.0.0.1 上传 API（免粘贴 Token，推荐在本人电脑使用）
+
+### 9.1 技术方案与原因
+
+用户在实际使用中遇到细粒度 Token 的字符集与权限配置问题。为在保证「不购买云服务器、不用第三方、不把凭证写入公开仓库/网页」的前提下免粘贴 Token，新增**本机回环上传 API**：
+
+- 脚本 `png2svg-preview/tools/contest_hub_upload_api.py` 仅绑定 `127.0.0.1:8765`，公开仓库中的脚本不含任何凭证（已核查无 `ghp_` / `github_pat_` / `gho_` / `ghu_` 字符串）。
+- 每次请求时通过本机 `gh auth token` 读取已登录的 GitHub CLI 会话凭证，**只存在于 Python 进程内存**，不写文件、不写日志、不返回前端；请求完成后不缓存。
+- 服务端独立执行与前端一致的校验：扩展名、10 MB 上限、文件头魔数（PNG/JPEG/WebP）、非 PNG 用 Pillow 转 PNG（≤20 MB）、base64 合法性。
+- 只调用同一个 GitHub Contents API 端点，覆盖写入 `png2svg-preview/uploads/latest.png`；返回 commit SHA、提交链接与带 `?v=<commit-sha>` 的公开图片地址；失败返回具体错误 JSON，不假成功。
+- 自带同源上传页 `http://127.0.0.1:8765/`，无需任何 Token 即可选图上传。
+
+### 9.2 浏览器实测发现的限制（重要）
+
+- 公网 HTTPS 页面 `https://b612071126-rgb.github.io/...` 向 `http://127.0.0.1:8765/health` 发起 `fetch` 时，Edge 报 `net::ERR_FAILED`（Private Network Access / 混合内容策略），本机服务端未收到请求；页面 CSP 无违规记录（已允许 `http://127.0.0.1:8765`），因此**公网预览页无法自动直连本机 API**。
+- 页面已据此修正说明与错误提示：推荐直接打开 `http://127.0.0.1:8765/` 上传；跨设备仍用第 8 节的 Token 方式。保留前端自动探测分支，仅在浏览器策略允许的环境中生效。
+
+### 9.3 修改文件与 Commit
+
+| 文件 | 操作 |
+|---|---|
+| `png2svg-preview/tools/contest_hub_upload_api.py` | 新增本机上传 API（无凭证） |
+| `png2svg-preview/index.html` | CSP 增补 `http://127.0.0.1:8765`；增加本机 API 优先探测分支与诚实的使用说明；修正 Token 字符集前置校验（避免 `non ISO-8859-1 code point` 英文异常）与 403 细粒度 PAT 权限指引 |
+| `png2svg-preview/UPLOAD_RECORD.md` | 追加本节与实测证据 |
+
+相关 Commit：`6ffb3b2`（Token 字符集前置校验）、`417bb78`（403 权限指引细化）、`bc5134f`（本机 API 对接与 CSP），以及本记录对应的最终提交。
+
+### 9.4 实测证据（本机 API 免 Token）
+
+- 健康检查：`GET http://127.0.0.1:8765/health` → `200`，`repo=b612071126-rgb/contest-hub`，`target=png2svg-preview/uploads/latest.png`。
+- 真实浏览器端到端：无头 Edge 打开 `http://127.0.0.1:8765/`，CDP 设置文件输入并点击「上传并显示」，**未向浏览器传入任何 Token**：
+  - `POST /upload` 返回 `200`，页面状态 `已完成：7010b79b54b8 已部署`；
+  - 页面内 `<img>` 成功加载公开地址图片（960×360）；
+  - GitHub commit `7010b79b54b863bede8edba263c70f64c9fa8681`，仅含 `png2svg-preview/uploads/latest.png`；
+  - Pages 构建 `51951217785`；公开地址匿名 GET 返回 `HTTP 200`、`image/png`、11630 字节，SHA256 `b524ffdc4f387f2354622feb6330f4aeb00b7bd275c259b028630f277002b39e`，与测试图逐字节一致。
+- 失败路径：公网页面直接点击且未运行本机 API / 未提供 Token 时，显示明确中文指引，不假报成功。
+
+### 9.5 限制与未验证项
+
+- 本机 API 需要这台电脑保持运行该 Python 脚本；关闭后自动回退到方式二（Token）。重新启动命令：`"D:/AI4E-2026-workspace/envs/png2svg/Scripts/python.exe" "D:/AI4E-2026-workspace/contest-hub-upload/png2svg-preview/tools/contest_hub_upload_api.py"`。
+- 浏览器私有网络策略阻止公网 HTTPS 页直连 127.0.0.1，因此「在原预览页点按钮直接触发本机 API」在本机 Edge 上**未通过**（已改为打开本机页面上传）。
+- **【仍未验证】ChatGPT 实际读取图片**：公开地址已确认匿名 200 且内容正确，但未在 ChatGPT 会话中实际发起读取。
