@@ -1,8 +1,0 @@
-name = "png2svg-image-api"
-main = "worker.js"
-compatibility_date = "2026-12-26"
-workers_dev = true
-
-[[r2_buckets]]
-binding = "IMAGES"
-bucket_name = "png2svg-shared-images"
