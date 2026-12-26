@@ -168,8 +168,16 @@ $("imageUploadForm").addEventListener("submit",async event=>{
  if(!/\.(png|jpe?g|webp)$/i.test(file.name)||!ALLOWED_TYPES.has(file.type)){setUploadStatus("只接受 PNG / JPG / JPEG / WebP 图片（扩展名与 MIME 类型需一致）。",true);return}
  if(file.size===0||file.size>MAX_BYTES){setUploadStatus("图片为空或超过 10 MB，请压缩后再上传。",true);return}
  const token=($("githubToken").value||"").trim();
+ if(token&&!/^[\x21-\x7E]+$/.test(token)){
+  setUploadStatus("Token 中含有中文、全角或不可见字符：HTTP 请求头只接受纯英文 ASCII 字符。请重新从 GitHub 复制以 github_pat_ 开头的令牌，不要带中文提示、引号或空格。",true);
+  return;
+ }
  if(!token&&!uploadToken){setUploadStatus("请先在下方输入你自己的 contest-hub 细粒度 Token（仅 Contents: Read and write）。本页不保存任何 Token。",true);return}
  const authToken=token||uploadToken;
+ if(!authToken.startsWith("github_pat_")){
+  setUploadStatus("Token 格式不像 GitHub 细粒度令牌（应以 github_pat_ 开头）。请确认复制的是完整的细粒度 Token，不要包含说明文字。",true);
+  return;
+ }
  $("githubToken").value="";uploadToken=authToken;
  const button=$("uploadButton");button.disabled=true;setUploadStatus("正在校验图片并读取仓库当前版本……");
  try{
