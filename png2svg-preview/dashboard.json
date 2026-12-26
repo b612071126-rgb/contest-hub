@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "project": "AI4E-2026 竞赛研发总览",
-  "updated_at": "2026-12-26T22:31:25+08:00",
+  "updated_at": "2026-12-26T22:33:19+08:00",
   "source": "从私有主仓库的管理索引生成的公开摘要快照；不包含私有数据、原始样本、内部指标或访问凭据。",
   "counts": {
     "idea_records": 17,
@@ -11,8 +11,8 @@
     "algorithm_related_runs": 18,
     "management_and_maintenance_runs": 8,
     "audited_workflow_definitions": 5,
-    "note": "项目Actions运行26次=18次算法相关+8次归档/文件维护；管理系统自检20次单独统计，不计入竞赛项目运行数。",
-    "manager_validation_runs": 20
+    "note": "项目Actions运行26次=18次算法相关+8次归档/文件维护；管理系统自检22次单独统计，不计入竞赛项目运行数。",
+    "manager_validation_runs": 22
   },
   "repositories": [
     {
