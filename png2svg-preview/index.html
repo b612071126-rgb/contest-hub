@@ -87,7 +87,6 @@ const $=id=>document.getElementById(id);let manifest;
 const OWNER="b612071126-rgb",REPO="contest-hub",BRANCH="main";
 const UPLOAD_PATH="png2svg-preview/uploads/latest.png";
 const API_URL="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+UPLOAD_PATH;
-const COMMITS_URL="https://api.github.com/repos/"+OWNER+"/"+REPO+"/commits?path="+encodeURIComponent(UPLOAD_PATH)+"&per_page=1";
 const PUBLIC_URL="https://"+OWNER+".github.io/"+REPO+"/"+UPLOAD_PATH;
 const MAX_BYTES=10*1024*1024,MAX_PNG_BYTES=20*1024*1024;
 const ALLOWED_TYPES=new Set(["image/png","image/jpeg","image/webp"]);
@@ -103,14 +102,6 @@ function apiError(res,data){
  if(res.status===422)return "GitHub 校验未通过（422）："+msg;
  return "GitHub 请求失败（"+res.status+"）："+msg;
 }
-async function ghFetch(url,token,options={}){
- const headers=Object.assign({},GH_HEADERS,options.headers||{});
- if(token)headers.Authorization="Bearer "+token;
- const res=await fetch(url,Object.assign({},options,{headers,cache:"no-store"}));
- let data=null;try{data=await res.json()}catch{}
- if(!res.ok)throw Error(apiError(res,data));
- return data;
-}
 function showCommittedImage(version,commitSha,commitUrl){
  const img=$("sharedImage"),empty=$("sharedImageEmpty");
  img.onerror=()=>{img.style.display="none";empty.style.display="block";empty.textContent="仓库中还没有 latest.png，或 GitHub Pages 尚未部署该图片。";setUploadStatus("当前没有可显示的已部署图片。",true)};
@@ -124,16 +115,10 @@ function showCommittedImage(version,commitSha,commitUrl){
  }
 }
 async function loadLatestImage(){
- const img=$("sharedImage"),empty=$("sharedImageEmpty");
- try{
-  const d=await ghFetch(COMMITS_URL,"",{});
-  const sha=Array.isArray(d)&&d[0]&&d[0].sha?d[0].sha:String(Math.floor(Date.now()/60000));
-  showCommittedImage(sha,sha,"");
-  setUploadStatus("已读取仓库中最新图片。");
- }catch(e){
-  showCommittedImage(String(Math.floor(Date.now()/60000)),null,"");
-  setUploadStatus("读取提交信息失败（"+e.message+"），已按时间参数加载图片。");
- }
+ // 不使用未认证的 GitHub API 读取提交历史，避免共享 IP 触发 60 次/小时限流；
+ // 按分钟变更查询参数绕过浏览器与 CDN 缓存。
+ showCommittedImage(String(Math.floor(Date.now()/60000)),null,"");
+ setUploadStatus("已加载仓库中最新图片；重新打开页面会按分钟参数刷新缓存。");
 }
 async function getShaForUpdate(token){
  const res=await fetch(API_URL,{headers:Object.assign({},GH_HEADERS,{Authorization:"Bearer "+token}),cache:"no-store"});
