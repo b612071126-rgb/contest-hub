@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="PNG2SVG 实验索引：原始 PNG、中间处理图、算法 SVG 与参考答案；支持上传最新图片到 GitHub 仓库。">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://api.github.com http://127.0.0.1:8765; object-src 'none'; base-uri 'self'; form-action 'none'">
 <title>PNG2SVG 实验预览中心</title>
 <style>
 :root{color-scheme:light;--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#dce2eb;--blue:#2458d3}
@@ -50,12 +50,8 @@ footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
  <h2 id="uploadTitle">上传最新图片（保存到 GitHub 仓库）</h2>
  <p>图片会覆盖写入 <code>png2svg-preview/uploads/latest.png</code>，原预览页与公开图片地址都会显示这张图。支持 PNG / JPG / JPEG / WebP，最大 10 MB。</p>
  <div class="upload-steps">
-  <b>为什么需要你自己的 GitHub 授权：</b>GitHub Pages 是只读静态托管，不能匿名写入仓库；本页不保存、不硬编码任何 Token。
-  <ol>
-   <li>创建<a href="https://github.com/settings/personal-access-tokens/new?repo=b612071126-rgb%2Fcontest-hub" target="_blank" rel="noopener">仅针对 contest-hub 的细粒度 Token</a>：Repository access 只选 <code>contest-hub</code>，Permissions 只给 <code>Contents: Read and write</code>。</li>
-   <li>把 Token 填入下方输入框（只保存在当前标签页内存，不写入 localStorage / 文件 / 网页源码，用完可点击「清除令牌」或随时在 GitHub 撤销）。</li>
-   <li>选择图片并点击「上传并显示」。浏览器只向 <code>api.github.com</code> 发起一次提交请求。</li>
-  </ol>
+  <b>方式一（本机优先，无需 Token）：</b>在本机运行 <code>contest_hub_upload_api.py</code>（只监听 <code>127.0.0.1:8765</code>，使用本机 gh 已登录会话，凭证不落盘、不进网页）。检测到该服务时，选图点「上传并显示」即自动写入仓库，Token 输入框可留空；也可直接打开 <a href="http://127.0.0.1:8765/" target="_blank" rel="noopener">http://127.0.0.1:8765/</a> 上传。
+  <br><b>方式二（跨设备备用）：</b>GitHub Pages 是只读静态托管，不能匿名写入仓库；本页不保存、不硬编码任何 Token。若本机 API 未运行，需自行创建<a href="https://github.com/settings/personal-access-tokens/new?repo=b612071126-rgb%2Fcontest-hub" target="_blank" rel="noopener">仅针对 contest-hub 的细粒度 Token</a>（Repository access 只选 <code>contest-hub</code>，Permissions 只给 <code>Contents: Read and write</code>），填入下方输入框（仅当前标签页内存，用完可点「清除令牌」或随时在 GitHub 撤销）。
  </div>
  <form id="imageUploadForm">
   <div class="upload-controls">
@@ -88,6 +84,7 @@ const OWNER="b612071126-rgb",REPO="contest-hub",BRANCH="main";
 const UPLOAD_PATH="png2svg-preview/uploads/latest.png";
 const API_URL="https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+UPLOAD_PATH;
 const PUBLIC_URL="https://"+OWNER+".github.io/"+REPO+"/"+UPLOAD_PATH;
+const LOCAL_API="http://127.0.0.1:8765";
 const MAX_BYTES=10*1024*1024,MAX_PNG_BYTES=20*1024*1024;
 const ALLOWED_TYPES=new Set(["image/png","image/jpeg","image/webp"]);
 const GH_HEADERS={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
@@ -101,6 +98,19 @@ function apiError(res,data){
  if(res.status===404)return "目标仓库或路径不可写（404）：请检查 Token 的仓库访问范围；"+msg;
  if(res.status===422)return "GitHub 校验未通过（422）："+msg;
  return "GitHub 请求失败（"+res.status+"）："+msg;
+}
+async function tryLocalApi(file){
+ try{
+  const h=await fetch(LOCAL_API+"/health",{cache:"no-store"});
+  if(!h.ok)return null;
+  const d=await h.json();
+  if(!d||!d.ok||d.repo!==OWNER+"/"+REPO||d.target!==UPLOAD_PATH)return null;
+ }catch{return null}
+ const b64=bytesToBase64(new Uint8Array(await file.arrayBuffer()));
+ const res=await fetch(LOCAL_API+"/upload",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({filename:file.name,content_b64:b64}),cache:"no-store"});
+ let data=null;try{data=await res.json()}catch{}
+ if(!res.ok||!data||!data.ok)throw Error((data&&data.error)||("本机 API HTTP "+res.status));
+ return data;
 }
 function showCommittedImage(version,commitSha,commitUrl){
  const img=$("sharedImage"),empty=$("sharedImageEmpty");
@@ -184,6 +194,16 @@ $("imageUploadForm").addEventListener("submit",async event=>{
   const head=new Uint8Array(await file.slice(0,16).arrayBuffer());
   const magic=checkMagic(head);
   if(!magic)throw Error("文件内容不是有效的 PNG / JPEG / WebP 图片。");
+  setUploadStatus("正在检测本机上传 API……");
+  const local=await tryLocalApi(file);
+  if(local){
+   showCommittedImage(local.commit_sha,local.commit_sha,local.commit_url);
+   setUploadStatus("本机 API 提交成功："+local.commit_sha.slice(0,12)+"。正在等待 GitHub Pages 部署……");
+   const deployed=await waitForPages(local.commit_sha);
+   if(deployed)setUploadStatus("上传成功：GitHub 提交 "+local.commit_sha.slice(0,12)+" 已部署，页面已显示最新图片（本机 API，无需 Token）。");
+   else setUploadStatus("GitHub 提交成功（"+local.commit_sha.slice(0,12)+"），但 Pages 部署尚未生效；请稍后刷新页面，不要重复提交。",true);
+   return;
+  }
   const prepared=await toPngIfNeeded(file,magic);
   setUploadStatus("正在提交到 GitHub（"+(prepared.converted?"已转为 PNG":"原始 PNG")+"，"+prepared.bytes.length+" 字节）……");
   const content=bytesToBase64(prepared.bytes);
