@@ -25,3 +25,7 @@ The page can upload a PNG / JPG / JPEG / WebP image (≤ 10 MB) directly into `p
 `https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png`
 
 GitHub Pages is read-only, so the uploader must paste their own fine-grained token (single repository `contest-hub`, `Contents: Read and write` only) in the page. The token is never written to HTML, JavaScript, repository files, or browser storage. See [UPLOAD_RECORD.md](UPLOAD_RECORD.md) for the design, security rationale, commits, Actions runs and verification evidence.
+
+## 项目管理总览
+
+[打开竞赛项目总览](./dashboard.html)：查看思想记录、实验与 Actions 数量、仓库结构和最近归档活动。
