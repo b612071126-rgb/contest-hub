@@ -43,14 +43,14 @@ footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
 <div class="notice"><b>说明：</b>预览图用于快速查看；原始数据和完整实验产物仍以独立文件归档为准。</div>
 <section class="upload-panel" aria-labelledby="uploadTitle">
  <h2 id="uploadTitle">图片上传与分享</h2>
- <p>上传 PNG/JPG 后，图片会保存到本公开仓库，并生成可直接访问的原图链接。持有链接的人都能查看。</p>
- <div class="upload-controls">
-  <input id="githubToken" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴仅授权 contest-hub 的 GitHub Token" aria-label="GitHub Token">
-  <input id="imageFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" aria-label="选择 PNG 或 JPG 图片">
-  <button id="uploadButton" type="button">上传并生成图片链接</button>
- </div>
- <div id="uploadStatus" class="upload-status" role="status">首次使用需要配置一个仅对 contest-hub 仓库有写入权限的 Fine-grained Token。Token 只在当前页面内存中使用，不会保存到仓库或浏览器存储。</div>
- <div id="uploadResult" class="upload-result"></div>
+ <p>选择图片后上传，系统会在新页面返回可直接访问的图片网址。无需账号、Token 或 GitHub 写入权限。</p>
+ <form id="imageUploadForm" action="https://0x0.st" method="post" enctype="multipart/form-data" target="_blank">
+  <div class="upload-controls">
+   <input id="imageFile" name="file" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg" required aria-label="选择 PNG 或 JPG 图片">
+   <button id="uploadButton" type="submit">上传并获取图片网址</button>
+  </div>
+ </form>
+ <div id="uploadStatus" class="upload-status" role="status">上传后会在新标签页显示图片直链。复制该网址发给 ChatGPT 即可查看。此托管服务会定期清理文件，不适合长期保存或敏感照片。</div>
 </section>
 <div id="experimentIndex" class="index"></div><div id="experimentMeta" class="chips"></div>
 <h2 id="experimentTitle"></h2><p id="experimentSummary"></p>
@@ -58,44 +58,14 @@ footer{padding:16px;color:var(--muted);font-size:12px;text-align:center}
 </main><footer>PNG2SVG Research Viewer</footer>
 <script>
 const $=id=>document.getElementById(id);let manifest;
-const uploadRepo={owner:"b612071126-rgb",repo:"contest-hub",branch:"main",directory:"png2svg-preview/uploads"};
+$("imageUploadForm").addEventListener("submit",event=>{
+ const file=$("imageFile").files[0];
+ if(!file){event.preventDefault();setUploadStatus("请先选择图片。",true);return}
+ if(!["image/png","image/jpeg"].includes(file.type)){event.preventDefault();setUploadStatus("只接受 PNG/JPG 图片。",true);return}
+ if(file.size>20*1024*1024){event.preventDefault();setUploadStatus("图片超过 20 MB，请压缩后再上传。",true);return}
+ setUploadStatus("正在打开上传结果页；上传完成后复制页面返回的网址即可。");
+});
 function setUploadStatus(message,isError=false){const el=$("uploadStatus");el.textContent=message;el.style.color=isError?"#b42318":"var(--muted)"}
-function base64Of(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const value=String(reader.result||"");const comma=value.indexOf(",");if(comma<0)return reject(Error("图片读取失败"));resolve(value.slice(comma+1))};reader.onerror=()=>reject(Error("读取图片失败"));reader.readAsDataURL(file)})}
-async function uploadImage(){
- const button=$("uploadButton"),token=$("githubToken").value.trim(),file=$("imageFile").files[0],result=$("uploadResult");
- result.style.display="none";result.replaceChildren();
- if(!token){setUploadStatus("请先粘贴 GitHub Fine-grained Token。",true);return}
- if(!file){setUploadStatus("请先选择一张 PNG 或 JPG 图片。",true);return}
- const allowed=["image/png","image/jpeg"];
- if(!allowed.includes(file.type)){setUploadStatus("格式不支持，只接受 PNG/JPG。",true);return}
- if(file.size>20*1024*1024){setUploadStatus("图片超过 20 MB，请压缩后再上传。",true);return}
- const ext=file.type==="image/png"?"png":"jpg";
- const id=crypto.randomUUID().replaceAll("-","");
- const safeName=(file.name.replace(/[^a-zA-Z0-9._-]/g,"_").replace(/\.(png|jpe?g)$/i,"").slice(0,50)||"image");
- const filename=new Date().toISOString().replace(/[:.]/g,"-")+"-"+id+"-"+safeName+"."+ext;
- const path=uploadRepo.directory+"/"+filename;
- button.disabled=true;button.textContent="正在上传…";setUploadStatus("正在读取图片并提交到 GitHub，请不要关闭页面。");
- try{
-  const content=await base64Of(file);
-  const response=await fetch("https://api.github.com/repos/"+uploadRepo.owner+"/"+uploadRepo.repo+"/contents/"+path.split("/").map(encodeURIComponent).join("/"),{
-   method:"PUT",
-   headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},
-   body:JSON.stringify({message:"Upload shared image: "+filename,content,branch:uploadRepo.branch})
-  });
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok){const detail=data.message||("HTTP "+response.status);if(response.status===401||response.status===403)throw Error("GitHub 拒绝写入："+detail+"。请检查 Token 是否只授权 contest-hub 仓库且 Contents 为 Read and write。");if(response.status===409||response.status===422)throw Error("GitHub 提交失败："+detail);throw Error(detail)}
-  const rawUrl="https://raw.githubusercontent.com/"+uploadRepo.owner+"/"+uploadRepo.repo+"/"+uploadRepo.branch+"/"+path;
-  const pageUrl="https://github.com/"+uploadRepo.owner+"/"+uploadRepo.repo+"/blob/"+uploadRepo.branch+"/"+path;
-  const link=document.createElement("a");link.href=rawUrl;link.target="_blank";link.rel="noopener";link.textContent="打开原图（直接图片链接）";
-  const repoLink=document.createElement("a");repoLink.href=pageUrl;repoLink.target="_blank";repoLink.rel="noopener";repoLink.textContent="在 GitHub 查看归档文件";
-  const copy=document.createElement("button");copy.type="button";copy.textContent="复制原图链接";copy.style.cssText="margin-top:7px;padding:8px 11px;border:0;border-radius:8px;background:var(--blue);color:#fff";
-  copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(rawUrl);copy.textContent="已复制"}catch{copy.textContent="复制失败，请长按链接复制"}});
-  result.append(link,repoLink,copy);result.style.display="block";
-  setUploadStatus("上传成功。GitHub 已接收文件；首次访问 raw 图片链接可能需要等待短暂缓存同步。");
- }catch(error){setUploadStatus(error.message||"上传失败，请稍后重试。",true)}
- finally{button.disabled=false;button.textContent="上传并生成图片链接"}
-}
-$("uploadButton").addEventListener("click",uploadImage);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function addLink(bar,url,label){const a=document.createElement("a");a.href=url;a.target="_blank";a.rel="noopener";a.textContent=label;bar.appendChild(a)}
 function makeCard(exp,stage){
