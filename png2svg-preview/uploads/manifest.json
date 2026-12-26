@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "latest_id": "001",
+  "images": [
+    {
+      "id": "001",
+      "filename": "001.png",
+      "uploaded_at": "2026-12-26T13:17:28Z",
+      "sha256": "e7001884b898bb74f3a98eca6e47c9597db14fdc58d2f30f5934dc2df2e6dca8",
+      "size": 218791,
+      "mime_type": "image/png",
+      "raw_url": "https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/001.png",
+      "pages_url": "https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/001.png",
+      "commit_sha": "",
+      "source_commit_sha": "e9ad86a984af7d14c30cc51eaf9975e43583020f"
+    }
+  ]
+}
