@@ -18,3 +18,10 @@ The existing `contest-hub` repository is public. Enable GitHub Pages once in Set
 `https://b612071126-rgb.github.io/contest-hub/png2svg-preview/`
 
 GitHub Pages is public on the internet. See the GitHub documentation before publishing sensitive or restricted content.
+
+## Upload the latest image
+
+The page can upload a PNG / JPG / JPEG / WebP image (≤ 10 MB) directly into `png2svg-preview/uploads/latest.png` via the GitHub Contents API, overwriting the previous image. The stable public URL is:
+`https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png`
+
+GitHub Pages is read-only, so the uploader must paste their own fine-grained token (single repository `contest-hub`, `Contents: Read and write` only) in the page. The token is never written to HTML, JavaScript, repository files, or browser storage. See [UPLOAD_RECORD.md](UPLOAD_RECORD.md) for the design, security rationale, commits, Actions runs and verification evidence.

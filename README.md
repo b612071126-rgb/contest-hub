@@ -49,6 +49,8 @@ tools/
 
 预览入口：https://b612071126-rgb.github.io/contest-hub/png2svg-preview/
 
+已支持在预览页上传最新图片（PNG/JPG/JPEG/WebP，≤10 MB），覆盖写入 `png2svg-preview/uploads/latest.png`；稳定公开图片地址为 `https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/latest.png`。上传使用使用者本人提供的单仓库最小权限细粒度 Token，不写入网页源码或浏览器存储。技术方案、commit、Actions 运行记录与实测证据见 `png2svg-preview/UPLOAD_RECORD.md`。
+
 首次启用 Pages：仓库 Settings → Pages → Build and deployment → Deploy from a branch → Branch 选择 main，Folder 选择 /(root)，保存。启用后页面发布到上面的固定地址。
 
 本机 GitHub CLI 已安装但尚未登录。授权后可执行：
