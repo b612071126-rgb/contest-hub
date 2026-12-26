@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="AI4E-2026 竞赛研发总览：思想记录、实验数量、Actions运行与GitHub仓库结构。">
+<title>AI4E-2026 竞赛项目总览</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#667085;--line:#dce2eb;--blue:#2458d3;--green:#067647;--amber:#b54708}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:16px}main{max-width:1120px;margin:auto;padding:18px 16px 48px}
+h1{font-size:21px;margin:0}h2{font-size:17px;margin:24px 0 10px}.sub{color:var(--muted);font-size:13px;margin:5px 0 0}
+.nav{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px;font-size:13px}.nav a,.repo a,.activity a{color:var(--blue);text-decoration:none}.nav a:hover,.repo a:hover,.activity a:hover{text-decoration:underline}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat,.repo,.activity,.treebox{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:14px;min-width:0}
+.num{font-size:28px;font-weight:750;letter-spacing:-.6px}.label{font-size:12px;color:var(--muted)}.note{font-size:12px;color:var(--muted);margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:11px}
+.repo h3{margin:0 0 4px;font-size:15px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-bottom:8px}.pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:99px;background:#eef2f6;color:#475467;margin:0 4px 5px 0}.private{background:#fff4e5;color:var(--amber)}.public{background:#ecfdf3;color:var(--green)}
+.tree{list-style:none;padding:0;margin:10px 0 0}.tree li{border-top:1px solid #eef0f4;padding:7px 0;font-size:13px}.tree code{font-size:12px;color:#344054}.tree span{display:block;color:var(--muted);font-size:12px}
+.activity{margin-bottom:9px}.activity-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.activity strong{font-size:14px}.activity p{font-size:13px;margin:6px 0}.status{font-size:11px;color:var(--green);white-space:nowrap}
+.notice{background:#eef4ff;border:1px solid #d5e2ff;border-radius:11px;padding:11px 13px;color:#243b69;font-size:13px;margin:14px 0}
+footer{color:var(--muted);font-size:12px;padding:20px 0}.error{color:#b42318}
+@media(max-width:720px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.num{font-size:25px}main{padding:14px 12px 40px}header{padding:14px 12px}}
+</style></head>
+<body>
+<header><main style="padding:0 16px"><h1>AI4E-2026 竞赛项目总览</h1><p class="sub">一主仓库 · 多分仓库 · 思想与实验留档 · 运行概览</p>
+<nav class="nav"><a href="./">返回 PNG2SVG 预览中心</a><a href="https://github.com/b612071126-rgb/ai4e-2026-datasets">主仓库</a><a href="https://github.com/b612071126-rgb/contest-hub">公开导航仓库</a></nav></main></header>
+<main>
+<div class="notice" id="updated">正在读取项目摘要……</div>
+<section class="stats" id="stats"></section>
+<h2>仓库结构与职责</h2><section class="grid" id="repos"></section>
+<h2>最近做了什么？是否已归档？</h2><section id="activities"></section>
+<div class="notice">统计口径：实验记录项数、正式登记实验档案数、Actions 运行次数分开显示。Actions 的一次运行不等于一次独立实验；失败运行和管理运行也会保留。</div>
+<footer>本页面展示经过筛选的公开摘要快照。私有仓库中的原始样本、内部实验数据、私有指标和凭据不会发布到此页面。若页面显示“已记录”，对应文件与提交已登记；仅在对话中讨论但尚未写入 GitHub 的内容不会计入。</footer>
+</main>
+<script>
+const DATA_URL="./dashboard.json";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function render(d){
+ $("updated").textContent="数据更新时间："+d.updated_at+"｜来源："+d.source;
+ const c=d.counts;
+ const stats=[
+  ["思想记录",c.idea_records,"全局连续序号 IDEA-001 起"],
+  ["预览实验记录",c.preview_experiment_records,"PNG2SVG 预览中心登记"],
+  ["正式实验档案",c.registered_experiment_archives,"以主仓库 experiments.json 为准"],
+  ["已审计 Actions 运行",c.audited_actions_runs,"跨工作流累计，不等于实验项数"],
+  ["算法相关运行",c.algorithm_related_runs,"基线与点云相关 workflow"],
+  ["管理维护运行",c.management_and_maintenance_runs,"归档、文件重组等操作"],
+  ["工作流定义",c.audited_workflow_definitions,"已纳入管理索引的 workflow"],
+  ["登记状态", "快照", "公开摘要；私有源数据仍在主仓库"]
+ ];
+ $("stats").innerHTML=stats.map(x=>'<article class="stat"><div class="num">'+esc(x[1])+'</div><div class="label">'+esc(x[0])+'</div><div class="note">'+esc(x[2])+'</div></article>').join("");
+ $("repos").innerHTML=d.repositories.map(r=>'<article class="repo"><h3>'+esc(r.name)+'</h3><div class="meta"><span class="pill '+(r.visibility==="private"?"private":"public")+'">'+(r.visibility==="private"?"私有仓库":"公开仓库")+'</span></div><p style="font-size:13px;margin:5px 0 8px">'+esc(r.role)+'</p><a href="'+esc(r.url)+'" target="_blank" rel="noopener">打开 GitHub 仓库 ↗</a>'+(r.pages_url?'<div style="margin-top:5px"><a href="'+esc(r.pages_url)+'" target="_blank" rel="noopener">GitHub Pages ↗</a></div>':'')+'<ul class="tree">'+r.structure.map(s=>'<li><code>'+esc(s.path)+'</code><span>'+esc(s.description)+'</span></li>').join("")+'</ul>'+(r.structure_note?'<div class="note">'+esc(r.structure_note)+'</div>':'')+'</article>').join("");
+ $("activities").innerHTML=d.recent_activities.map(a=>'<article class="activity"><div class="activity-top"><strong>'+esc(a.activity_id)+' · '+esc(a.date)+'</strong><span class="status">'+esc(a.status)+'</span></div><p>'+esc(a.summary)+'</p><div class="note">'+esc(a.repo)+' / '+esc(a.path)+'</div><a href="'+esc(a.url)+'" target="_blank" rel="noopener">查看归档位置 ↗</a></article>').join("");
+}
+fetch(DATA_URL+"?v="+Date.now(),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("HTTP "+r.status);return r.json()}).then(render).catch(e=>{$("updated").innerHTML='<span class="error">项目摘要读取失败：'+esc(e.message)+'</span>'});
+</script></body></html>
