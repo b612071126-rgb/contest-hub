@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ai4e-public-lifecycle-\${{ github.event.workflow_run.id }}
+  group: ai4e-public-lifecycle-${{ github.event.workflow_run.id }}
   cancel-in-progress: false
 
 jobs:
@@ -26,8 +26,8 @@ jobs:
 
       - name: Record lifecycle state
         env:
-          EVENT_ACTION: \${{ github.event.action }}
-          RUN_JSON: \${{ toJson(github.event.workflow_run) }}
+          EVENT_ACTION: ${{ github.event.action }}
+          RUN_JSON: ${{ toJson(github.event.workflow_run) }}
         shell: bash
         run: |
           set -euo pipefail
@@ -62,10 +62,10 @@ jobs:
       - name: Archive completed run artifacts to a GitHub Release
         if: github.event.action == 'completed'
         env:
-          GH_TOKEN: \${{ github.token }}
-          RUN_ID: \${{ github.event.workflow_run.id }}
-          RUN_NUMBER: \${{ github.event.workflow_run.run_number }}
-          REPO: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
+          REPO: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
@@ -112,7 +112,7 @@ jobs:
 
       - name: Commit lifecycle state
         env:
-          RUN_ID: \${{ github.event.workflow_run.id }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
         shell: bash
         run: |
           set -euo pipefail
