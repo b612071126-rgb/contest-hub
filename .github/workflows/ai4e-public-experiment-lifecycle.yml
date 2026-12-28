@@ -11,7 +11,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ai4e-public-lifecycle-${{ github.event.workflow_run.id }}
+  group: ai4e-public-lifecycle-${{ github.event.workflow_run.id }}-${{ github.event.action }}
   cancel-in-progress: false
 
 jobs:
@@ -38,13 +38,30 @@ jobs:
           HEAD_BRANCH="$(jq -r '.head_branch' <<< "$RUN_JSON")"
           CONCLUSION="$(jq -r '.conclusion // "pending"' <<< "$RUN_JSON")"
           case "$EVENT_ACTION" in
-            requested) STATUS="queued" ;;
-            in_progress) STATUS="in_progress" ;;
-            completed) STATUS="completed" ;;
-            *) STATUS="unknown" ;;
+            requested) STATUS="queued"; NEW_RANK=1 ;;
+            in_progress) STATUS="in_progress"; NEW_RANK=2 ;;
+            completed) STATUS="completed"; NEW_RANK=3 ;;
+            *) STATUS="unknown"; NEW_RANK=0 ;;
           esac
           mkdir -p ai4e-research/live-runs
-          cat > "ai4e-research/live-runs/run-$RUN_ID.json" <<EOF
+          STATE_FILE="ai4e-research/live-runs/run-$RUN_ID.json"
+          if [ -s "$STATE_FILE" ]; then
+            OLD_STATUS="$(jq -r '.status // "unknown"' "$STATE_FILE")"
+            case "$OLD_STATUS" in
+              queued) OLD_RANK=1 ;;
+              in_progress) OLD_RANK=2 ;;
+              completed) OLD_RANK=3 ;;
+              *) OLD_RANK=0 ;;
+            esac
+            if [ "$NEW_RANK" -lt "$OLD_RANK" ]; then
+              jq --arg action "$EVENT_ACTION" --arg updated "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+                '.last_seen_event_action = $action | .last_seen_at = $updated' \
+                "$STATE_FILE" > /tmp/state.json
+              mv /tmp/state.json "$STATE_FILE"
+              exit 0
+            fi
+          fi
+          cat > "$STATE_FILE" <<EOF
           {
             "run_id": $RUN_ID,
             "run_number": $RUN_NUMBER,
