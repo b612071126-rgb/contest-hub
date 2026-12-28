@@ -2,11 +2,13 @@
   "run_id": 52340403896,
   "run_number": 4,
   "workflow_name": "AI4E public sample 001 structural detector",
-  "status": "in_progress",
-  "conclusion": "pending",
+  "status": "completed",
+  "conclusion": "success",
   "head_branch": "main",
   "head_sha": "fbab243774ffea1e575e7256addd02eae7931cbd",
-  "event_action": "in_progress",
-  "updated_at": "2026-12-28T16:48:01Z",
-  "archive_status": "pending"
+  "event_action": "completed",
+  "updated_at": "2026-12-28T16:48:19Z",
+  "archive_status": "verified",
+  "release_tag": "public-experiment-run-52340403896",
+  "archive_verified_at": "2026-12-28T16:48:28Z"
 }
