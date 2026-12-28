@@ -2,11 +2,11 @@
   "run_id": 52340370329,
   "run_number": 3,
   "workflow_name": "AI4E public sample 001 structural detector",
-  "status": "queued",
+  "status": "in_progress",
   "conclusion": "pending",
   "head_branch": "main",
   "head_sha": "588128fa27e04ad05739ba440ddbe7660f5ffd44",
-  "event_action": "requested",
-  "updated_at": "2026-12-28T16:47:38Z",
+  "event_action": "in_progress",
+  "updated_at": "2026-12-28T16:47:45Z",
   "archive_status": "pending"
 }
