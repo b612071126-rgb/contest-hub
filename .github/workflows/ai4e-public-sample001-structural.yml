@@ -1,0 +1,52 @@
+name: AI4E public sample 001 structural detector
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ai4e-research/experiments/opencv_double_door_structural.py"
+      - ".github/workflows/ai4e-public-sample001-structural.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai4e-public-sample001-structural-\${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  structural-detect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned dependencies
+        run: python -m pip install --no-cache-dir numpy==2.2.6 opencv-python-headless==4.12.0.88
+      - name: Verify public sample assets
+        run: |
+          test -s png2svg-preview/assets/sample-001-drawing.png
+          test -s png2svg-preview/assets/sample-001-reference.svg
+          python - <<'PY'
+          import cv2
+          im=cv2.imread("png2svg-preview/assets/sample-001-drawing.png",0)
+          assert im is not None and im.shape == (1998,4120), None if im is None else im.shape
+          print("Public sample 001 verified:", im.shape)
+          PY
+      - name: Run structural detector
+        run: |
+          python ai4e-research/experiments/opencv_double_door_structural.py \
+            --input png2svg-preview/assets/sample-001-drawing.png \
+            --reference png2svg-preview/assets/sample-001-reference.svg \
+            --outdir artifacts/structural-sample-001
+      - name: Upload experiment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai4e-public-structural-sample-001
+          path: artifacts/structural-sample-001/
+          if-no-files-found: warn
+          retention-days: 14
