@@ -1,4 +1,5 @@
 name: AI4E public sample 001 structural detector
+# Public-runner smoke validation; only public sample 001 is used.
 
 on:
   workflow_dispatch:
