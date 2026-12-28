@@ -277,3 +277,5 @@ def main():
 
 
 if __name__=="__main__": main()
+
+# Trigger note: source remains calibrated only on public sample 001; not an official score.
