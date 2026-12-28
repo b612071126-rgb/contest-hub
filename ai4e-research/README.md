@@ -104,3 +104,17 @@ The lifecycle monitor retains all three states: `requested` (queued), `in_progre
 
 **Boundary:** this is the first migrated public-sample pipeline, not a wholesale migration of every private experiment. Workflows requiring private-only inputs remain in the private repository until a safe and justified input-access design exists. The original private workflows and source files have not been deleted or modified.
 
+### Public-runner smoke-test results
+
+The migrated workflow has completed repeated end-to-end runs on this public repository:
+
+| Public Actions run | Result | Archive |
+|---|---|---|
+| [Run #2](https://github.com/b612071126-rgb/contest-hub/actions/runs/52340094524) | Success | [Verified Release](https://github.com/b612071126-rgb/contest-hub/releases/tag/public-experiment-run-52340094524) |
+| [Run #3](https://github.com/b612071126-rgb/contest-hub/actions/runs/52340370329) | Success | [Verified Release](https://github.com/b612071126-rgb/contest-hub/releases/tag/public-experiment-run-52340370329) |
+| [Run #4](https://github.com/b612071126-rgb/contest-hub/actions/runs/52340403896) | Success | [Verified Release](https://github.com/b612071126-rgb/contest-hub/releases/tag/public-experiment-run-52340403896) |
+
+Run #4 reproduced the sample-001 diagnostic result: 13/15 instances matched, 0 false positives, 2 false negatives, precision 1.0, recall 0.8667, F1 0.9286. This is a custom single-sample instance-center metric, **not** an official competition score or evidence of cross-sample generalization.
+
+The latest live state is stored at [run-52340403896.json](live-runs/run-52340403896.json); its status is `completed` and archive status is `verified`.
+
