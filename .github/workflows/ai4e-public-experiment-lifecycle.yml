@@ -1,0 +1,130 @@
+name: AI4E public experiment lifecycle
+
+on:
+  workflow_run:
+    workflows:
+      - AI4E public sample 001 structural detector
+    types: [requested, in_progress, completed]
+
+permissions:
+  actions: read
+  contents: write
+
+concurrency:
+  group: ai4e-public-lifecycle-\${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  record-and-archive:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public research index
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Record lifecycle state
+        env:
+          EVENT_ACTION: \${{ github.event.action }}
+          RUN_JSON: \${{ toJson(github.event.workflow_run) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          RUN_ID="$(jq -r '.id' <<< "$RUN_JSON")"
+          RUN_NUMBER="$(jq -r '.run_number' <<< "$RUN_JSON")"
+          WORKFLOW_NAME="$(jq -r '.name' <<< "$RUN_JSON")"
+          HEAD_SHA="$(jq -r '.head_sha' <<< "$RUN_JSON")"
+          HEAD_BRANCH="$(jq -r '.head_branch' <<< "$RUN_JSON")"
+          CONCLUSION="$(jq -r '.conclusion // "pending"' <<< "$RUN_JSON")"
+          case "$EVENT_ACTION" in
+            requested) STATUS="queued" ;;
+            in_progress) STATUS="in_progress" ;;
+            completed) STATUS="completed" ;;
+            *) STATUS="unknown" ;;
+          esac
+          mkdir -p ai4e-research/live-runs
+          cat > "ai4e-research/live-runs/run-$RUN_ID.json" <<EOF
+          {
+            "run_id": $RUN_ID,
+            "run_number": $RUN_NUMBER,
+            "workflow_name": $(jq -Rn --arg v "$WORKFLOW_NAME" '$v'),
+            "status": "$STATUS",
+            "conclusion": $(jq -Rn --arg v "$CONCLUSION" '$v'),
+            "head_branch": $(jq -Rn --arg v "$HEAD_BRANCH" '$v'),
+            "head_sha": "$HEAD_SHA",
+            "event_action": "$EVENT_ACTION",
+            "updated_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "archive_status": "pending"
+          }
+          EOF
+
+      - name: Archive completed run artifacts to a GitHub Release
+        if: github.event.action == 'completed'
+        env:
+          GH_TOKEN: \${{ github.token }}
+          RUN_ID: \${{ github.event.workflow_run.id }}
+          RUN_NUMBER: \${{ github.event.workflow_run.run_number }}
+          REPO: \${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="public-experiment-run-$RUN_ID"
+          mkdir -p /tmp/run-archives /tmp/release-check
+          ARTIFACTS="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts")"
+          COUNT="$(jq '[.artifacts[] | select(.expired == false)] | length' <<< "$ARTIFACTS")"
+          if [ "$COUNT" -eq 0 ]; then
+            jq '.archive_status = "no_unexpired_artifacts"' \
+              "ai4e-research/live-runs/run-$RUN_ID.json" > /tmp/state.json
+            mv /tmp/state.json "ai4e-research/live-runs/run-$RUN_ID.json"
+            exit 0
+          fi
+          gh run download "$RUN_ID" --repo "$REPO" --dir /tmp/run-archives
+          python - <<'PY'
+          import hashlib, json, pathlib, zipfile
+          root=pathlib.Path("/tmp/run-archives")
+          files=sorted(p for p in root.rglob("*") if p.is_file())
+          if not files: raise SystemExit("No artifact files downloaded")
+          archive=pathlib.Path("/tmp/public-experiment-artifacts.zip")
+          with zipfile.ZipFile(archive,"w",zipfile.ZIP_DEFLATED) as z:
+              for p in files: z.write(p,p.relative_to(root).as_posix())
+          digest=hashlib.sha256(archive.read_bytes()).hexdigest()
+          pathlib.Path("/tmp/archive-sha256.txt").write_text(
+              f"{digest}  public-experiment-artifacts.zip\n",encoding="utf-8")
+          pathlib.Path("/tmp/archive-metadata.json").write_text(json.dumps({
+              "sha256":digest,"file_count":len(files),
+              "files":[p.relative_to(root).as_posix() for p in files]
+          },ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+          PY
+          gh release create "$TAG" \
+            /tmp/public-experiment-artifacts.zip \
+            /tmp/archive-sha256.txt \
+            /tmp/archive-metadata.json \
+            --repo "$REPO" \
+            --title "Public experiment run #$RUN_NUMBER" \
+            --notes "Automatically archived outputs generated from public sample 001."
+          gh release download "$TAG" --repo "$REPO" --dir /tmp/release-check
+          (cd /tmp/release-check && sha256sum -c archive-sha256.txt)
+          jq --arg tag "$TAG" \
+            '.archive_status = "verified" | .release_tag = $tag | .archive_verified_at = (now | todate)' \
+            "ai4e-research/live-runs/run-$RUN_ID.json" > /tmp/state.json
+          mv /tmp/state.json "ai4e-research/live-runs/run-$RUN_ID.json"
+
+      - name: Commit lifecycle state
+        env:
+          RUN_ID: \${{ github.event.workflow_run.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "ai4e-research/live-runs/run-$RUN_ID.json"
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "research: record public experiment lifecycle $RUN_ID"
+          for attempt in 1 2 3; do
+            git pull --rebase origin main
+            if git push origin HEAD:main; then exit 0; fi
+            sleep $((attempt * 2))
+          done
+          echo "Unable to publish lifecycle state after retries." >&2
+          exit 1
