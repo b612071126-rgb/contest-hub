@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ai4e-public-sample001-structural-\${{ github.ref }}
+  group: ai4e-public-sample001-structural-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
