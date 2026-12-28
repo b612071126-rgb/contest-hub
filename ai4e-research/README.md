@@ -89,3 +89,18 @@
 - Actions：先收窄触发路径、减少无关运行，再逐步整理仓库边界。
 
 最后更新：2026-12-29
+
+## Public Actions execution (2026-12-29)
+
+The first public compute pipeline is now hosted in this repository:
+
+- Runner workflow: [AI4E public sample 001 structural detector](../.github/workflows/ai4e-public-sample001-structural.yml)
+- Lifecycle monitor: [AI4E public experiment lifecycle](../.github/workflows/ai4e-public-experiment-lifecycle.yml)
+- Detector source: [opencv_double_door_structural.py](experiments/opencv_double_door_structural.py)
+
+The runner uses only the already-present public sample 001 PNG and reference SVG under `png2svg-preview/assets/`. It does not fetch or expose the private dataset repository. It is manually runnable and also responds only to changes in the detector source or its own workflow file on `main`; changes to reports, dashboards, uploads, and run records do not trigger algorithm execution.
+
+The lifecycle monitor retains all three states: `requested` (queued), `in_progress`, and `completed`. Completed-run artifacts are packaged, uploaded to a GitHub Release, downloaded again, and SHA-256 verified. Live run records are written under `ai4e-research/live-runs/`.
+
+**Boundary:** this is the first migrated public-sample pipeline, not a wholesale migration of every private experiment. Workflows requiring private-only inputs remain in the private repository until a safe and justified input-access design exists. The original private workflows and source files have not been deleted or modified.
+
