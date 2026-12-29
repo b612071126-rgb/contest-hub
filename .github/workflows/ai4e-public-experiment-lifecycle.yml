@@ -5,6 +5,7 @@ on:
     workflows:
       - AI4E public sample 001 structural detector
       - AI4E public OpenCV template detector threshold sweep
+      - AI4E public five-anchor geometry tests
     types: [requested, in_progress, completed]
 
 permissions:
