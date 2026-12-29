@@ -74,8 +74,9 @@
           "kind": "reference"
         }
       ],
-      "artifact": "https://github.com/b612071126-rgb/ai4e-2026-datasets/actions/runs/51712585925/artifacts/17818614733",
-      "note": "实验包包含 01_point_cloud.png、02_line_drawing.png、03_pointcloud_reconstructed.svg、03_svg_preview.png 与实验摘要。"
+      "artifact": null,
+      "artifact_visibility": "private",
+      "note": "完整实验包仍保存在私有资料仓库，公众不可访问；公开页面不提供私有 Artifact 链接。实验包包含点云图、线稿、重建 SVG、预览图与实验摘要。"
     }
   ]
 }
