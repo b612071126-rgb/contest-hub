@@ -49,3 +49,5 @@ class FiveAnchorDoorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"quarter-turn"): door.validate(bad)
 
 if __name__=="__main__": unittest.main(verbosity=2)
+
+# Regression check: public-runner lifecycle writes one file per event.
