@@ -4,6 +4,7 @@ on:
   workflow_run:
     workflows:
       - AI4E public sample 001 structural detector
+      - AI4E public OpenCV template detector threshold sweep
     types: [requested, in_progress, completed]
 
 permissions:
