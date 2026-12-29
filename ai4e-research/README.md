@@ -102,7 +102,7 @@ The runner uses only the already-present public sample 001 PNG and reference SVG
 
 The lifecycle monitor retains all three states: `requested` (queued), `in_progress`, and `completed`. Completed-run artifacts are packaged, uploaded to a GitHub Release, downloaded again, and SHA-256 verified. Live run records are written to the dedicated [`ai4e-run-ledger` branch](https://github.com/b612071126-rgb/contest-hub/tree/ai4e-run-ledger/ai4e-research/live-runs), so lifecycle updates do not trigger repeated GitHub Pages deployments. See the [Artifact Policy](ARTIFACT_POLICY.md) for retention tiers.
 
-**Boundary:** this is the first migrated public-sample pipeline, not a wholesale migration of every private experiment. Workflows requiring private-only inputs remain in the private repository until a safe and justified input-access design exists. The original private workflows and source files have not been deleted or modified.
+**Boundary:** this is a staged migration, not a wholesale publication of the private dataset. Private source files remain in the private repository. To reduce accidental private-runner usage, experiment workflows on the active private branches are now `workflow_dispatch`-only; manual reruns remain available. No private dataset or credential was copied into this public repository.
 
 ### Public-runner smoke-test results
 
@@ -130,7 +130,7 @@ The following sample-only experiments now execute in this public repository, usi
 
 All listed workflows run on GitHub-hosted runners attached to this public repository. The lifecycle monitor records `requested`, `in_progress`, and `completed` events and archives completed workflow artifacts with SHA-256 verification.
 
-Private-only workflows remain in `ai4e-2026-datasets` when they depend on the multi-sample benchmark set, complete dataset records, or internal repository-manager data. No private dataset or credential was copied into this public repository as part of this migration.
+Private-only workflows remain in `ai4e-2026-datasets` when they depend on the multi-sample benchmark set, complete dataset records, or internal repository-manager data. They are retained for manual dispatch rather than automatic push execution. No private dataset or credential was copied into this public repository as part of this migration.
 
 The five-anchor fixture is synthetic test geometry, not an extracted competition answer. The OpenCV template sweep uses only the sample-001 PNG and reference SVG already present in the public preview.
 
