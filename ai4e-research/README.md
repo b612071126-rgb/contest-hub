@@ -100,7 +100,7 @@ The first public compute pipeline is now hosted in this repository:
 
 The runner uses only the already-present public sample 001 PNG and reference SVG under `png2svg-preview/assets/`. It does not fetch or expose the private dataset repository. It is manually runnable and also responds only to changes in the detector source or its own workflow file on `main`; changes to reports, dashboards, uploads, and run records do not trigger algorithm execution.
 
-The lifecycle monitor retains all three states: `requested` (queued), `in_progress`, and `completed`. Completed-run artifacts are packaged, uploaded to a GitHub Release, downloaded again, and SHA-256 verified. Live run records are written under `ai4e-research/live-runs/`.
+The lifecycle monitor retains all three states: `requested` (queued), `in_progress`, and `completed`. Completed-run artifacts are packaged, uploaded to a GitHub Release, downloaded again, and SHA-256 verified. Live run records are written to the dedicated [`ai4e-run-ledger` branch](https://github.com/b612071126-rgb/contest-hub/tree/ai4e-run-ledger/ai4e-research/live-runs), so lifecycle updates do not trigger repeated GitHub Pages deployments. See the [Artifact Policy](ARTIFACT_POLICY.md) for retention tiers.
 
 **Boundary:** this is the first migrated public-sample pipeline, not a wholesale migration of every private experiment. Workflows requiring private-only inputs remain in the private repository until a safe and justified input-access design exists. The original private workflows and source files have not been deleted or modified.
 
@@ -116,7 +116,7 @@ The migrated workflow has completed repeated end-to-end runs on this public repo
 
 Run #4 reproduced the sample-001 diagnostic result: 13/15 instances matched, 0 false positives, 2 false negatives, precision 1.0, recall 0.8667, F1 0.9286. This is a custom single-sample instance-center metric, **not** an official competition score or evidence of cross-sample generalization.
 
-The latest live state is stored at [run-52340403896.json](live-runs/run-52340403896.json); its status is `completed` and archive status is `verified`.
+The latest verified historical smoke-test state is [run-52340403896.json](https://github.com/b612071126-rgb/contest-hub/blob/ai4e-run-ledger/ai4e-research/live-runs/run-52340403896.json). New live event snapshots are added to the [ledger branch](https://github.com/b612071126-rgb/contest-hub/tree/ai4e-run-ledger/ai4e-research/live-runs).
 
 ## Public runner migration — 2026-12-29
 
@@ -136,4 +136,4 @@ The five-anchor fixture is synthetic test geometry, not an extracted competition
 
 | Ordered OpenCV detection + five-anchor fitting | [five-point pipeline](experiments/opencv_double_door_five_point.py) and [EXP-005 detector](experiments/opencv_double_door_structural_exp005.py) | [Public EXP-007 workflow](../../.github/workflows/ai4e-public-opencv-five-point.yml) |
 
-Lifecycle event snapshots are written separately under `live-runs/events/` to prevent simultaneous `requested`, `in_progress`, and `completed` handlers from overwriting one another. The final `live-runs/run-<id>.json` summary is written on completion.
+Lifecycle event snapshots are written separately under `ai4e-research/live-runs/events/` on the `ai4e-run-ledger` branch to prevent simultaneous `requested`, `in_progress`, and `completed` handlers from overwriting one another. The final `live-runs/run-<id>.json` summary is written on completion.
