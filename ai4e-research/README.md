@@ -118,3 +118,18 @@ Run #4 reproduced the sample-001 diagnostic result: 13/15 instances matched, 0 f
 
 The latest live state is stored at [run-52340403896.json](live-runs/run-52340403896.json); its status is `completed` and archive status is `verified`.
 
+## Public runner migration — 2026-12-29
+
+The following sample-only experiments now execute in this public repository, using the existing public sample-001 assets or synthetic geometry fixtures. Their private counterparts are retained for manual historical reruns; automatic push-triggered private execution has been removed where a public replacement is active.
+
+| Experiment | Public implementation | Workflow |
+|---|---|---|
+| Geometry-first structural detector | [opencv_double_door_structural.py](experiments/opencv_double_door_structural.py) | [Public structural workflow](../../.github/workflows/ai4e-public-sample001-structural.yml) |
+| Template detector threshold sweep | [opencv_double_door_template_detector.py](experiments/opencv_double_door_template_detector.py) | [Public template sweep](../../.github/workflows/ai4e-public-opencv-template-sweep.yml) |
+| Five-anchor geometry model and unit tests | [double_door_five_anchor.py](experiments/double_door_five_anchor.py) and [tests](experiments/test_double_door_five_anchor.py) | [Public geometry tests](../../.github/workflows/ai4e-public-five-anchor-geometry.yml) |
+
+All three workflows run on GitHub-hosted runners attached to this public repository. The lifecycle monitor records `requested`, `in_progress`, and `completed` events and archives completed workflow artifacts with SHA-256 verification.
+
+Private-only workflows remain in `ai4e-2026-datasets` when they depend on the multi-sample benchmark set, complete dataset records, or internal repository-manager data. No private dataset or credential was copied into this public repository as part of this migration.
+
+The five-anchor fixture is synthetic test geometry, not an extracted competition answer. The OpenCV template sweep uses only the sample-001 PNG and reference SVG already present in the public preview.
