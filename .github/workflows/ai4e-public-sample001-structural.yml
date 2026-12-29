@@ -50,4 +50,4 @@ jobs:
           name: ai4e-public-structural-sample-001
           path: artifacts/structural-sample-001/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
