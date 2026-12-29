@@ -1,0 +1,16 @@
+{
+  "run_id": 52414937667,
+  "run_number": 1,
+  "workflow_name": "AI4E public five-anchor geometry tests",
+  "head_branch": "main",
+  "head_sha": "ea97774941a992665142623b9dcc7766c77bf8f1",
+  "action": "completed",
+  "status": "completed",
+  "conclusion": "success",
+  "updated_at": "2026-12-29T00:13:08Z",
+  "archive_status": "verified",
+  "release_tag": "public-experiment-run-52414937667",
+  "archive_verified_at": "2026-12-29T00:13:20Z",
+  "event_action": "completed",
+  "reconciled": true
+}
