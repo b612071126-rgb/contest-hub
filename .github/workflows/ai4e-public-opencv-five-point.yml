@@ -1,0 +1,47 @@
+name: AI4E public OpenCV detect and five-anchor reconstruction sample 001
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ai4e-research/experiments/opencv_double_door_structural_exp005.py"
+      - "ai4e-research/experiments/opencv_double_door_five_point.py"
+      - ".github/workflows/ai4e-public-opencv-five-point.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai4e-public-opencv-five-point-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ordered-pipeline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install pinned OpenCV dependencies
+        run: python -m pip install --no-cache-dir numpy==2.2.6 opencv-python-headless==4.12.0.88
+      - name: Verify public sample 001 assets
+        run: |
+          test -s png2svg-preview/assets/sample-001-drawing.png
+          test -s png2svg-preview/assets/sample-001-reference.svg
+      - name: Run detection, five-anchor fitting, and reference evaluation
+        run: |
+          python ai4e-research/experiments/opencv_double_door_five_point.py \
+            --input png2svg-preview/assets/sample-001-drawing.png \
+            --reference png2svg-preview/assets/sample-001-reference.svg \
+            --outdir artifacts/opencv-five-point-exp007
+      - name: Upload experiment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai4e-public-opencv-five-point-exp007
+          path: artifacts/opencv-five-point-exp007/
+          if-no-files-found: warn
+          retention-days: 30
