@@ -133,3 +133,7 @@ All three workflows run on GitHub-hosted runners attached to this public reposit
 Private-only workflows remain in `ai4e-2026-datasets` when they depend on the multi-sample benchmark set, complete dataset records, or internal repository-manager data. No private dataset or credential was copied into this public repository as part of this migration.
 
 The five-anchor fixture is synthetic test geometry, not an extracted competition answer. The OpenCV template sweep uses only the sample-001 PNG and reference SVG already present in the public preview.
+
+| Ordered OpenCV detection + five-anchor fitting | [five-point pipeline](experiments/opencv_double_door_five_point.py) and [EXP-005 detector](experiments/opencv_double_door_structural_exp005.py) | [Public EXP-007 workflow](../../.github/workflows/ai4e-public-opencv-five-point.yml) |
+
+Lifecycle event snapshots are written separately under `live-runs/events/` to prevent simultaneous `requested`, `in_progress`, and `completed` handlers from overwriting one another. The final `live-runs/run-<id>.json` summary is written on completion.
