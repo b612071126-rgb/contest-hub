@@ -1,0 +1,45 @@
+name: AI4E public five-anchor geometry tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "ai4e-research/experiments/double_door_five_anchor.py"
+      - "ai4e-research/experiments/test_double_door_five_anchor.py"
+      - "ai4e-research/experiments/fixtures/double_door_symmetric.json"
+      - ".github/workflows/ai4e-public-five-anchor-geometry.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai4e-public-five-anchor-geometry-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  geometry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run deterministic geometry tests
+        run: python -m unittest ai4e-research/experiments/test_double_door_five_anchor.py -v
+      - name: Generate canonical SVG and report
+        run: |
+          mkdir -p artifacts/five-anchor
+          python ai4e-research/experiments/double_door_five_anchor.py \
+            --anchors ai4e-research/experiments/fixtures/double_door_symmetric.json \
+            --svg-out artifacts/five-anchor/reconstructed.svg \
+            --report-out artifacts/five-anchor/report.json
+      - name: Upload experiment evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai4e-public-five-anchor-geometry
+          path: artifacts/five-anchor/
+          if-no-files-found: warn
+          retention-days: 30
