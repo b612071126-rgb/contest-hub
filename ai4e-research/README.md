@@ -128,7 +128,7 @@ The following sample-only experiments now execute in this public repository, usi
 | Template detector threshold sweep | [opencv_double_door_template_detector.py](experiments/opencv_double_door_template_detector.py) | [Public template sweep](../../.github/workflows/ai4e-public-opencv-template-sweep.yml) |
 | Five-anchor geometry model and unit tests | [double_door_five_anchor.py](experiments/double_door_five_anchor.py) and [tests](experiments/test_double_door_five_anchor.py) | [Public geometry tests](../../.github/workflows/ai4e-public-five-anchor-geometry.yml) |
 
-All three workflows run on GitHub-hosted runners attached to this public repository. The lifecycle monitor records `requested`, `in_progress`, and `completed` events and archives completed workflow artifacts with SHA-256 verification.
+All listed workflows run on GitHub-hosted runners attached to this public repository. The lifecycle monitor records `requested`, `in_progress`, and `completed` events and archives completed workflow artifacts with SHA-256 verification.
 
 Private-only workflows remain in `ai4e-2026-datasets` when they depend on the multi-sample benchmark set, complete dataset records, or internal repository-manager data. No private dataset or credential was copied into this public repository as part of this migration.
 
