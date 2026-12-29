@@ -49,4 +49,4 @@ jobs:
           name: ai4e-public-opencv-template-threshold-sweep
           path: artifacts/
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 7
