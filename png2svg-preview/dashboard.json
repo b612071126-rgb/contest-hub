@@ -1,10 +1,10 @@
 {
   "schema_version": "1.0",
   "project": "AI4E-2026 竞赛研发总览",
-  "updated_at": "2026-12-29T00:41:25.761Z",
+  "updated_at": "2027-01-01T15:15:38.461Z",
   "source": "从私有主仓库的管理索引生成的公开摘要快照；不包含私有数据、原始样本、内部指标或访问凭据。",
   "counts": {
-    "idea_records": 17,
+    "idea_records": 18,
     "preview_experiment_records": 2,
     "registered_experiment_archives": 5,
     "audited_actions_runs": 46,
@@ -99,6 +99,15 @@
   ],
   "recent_activities": [
     {
+      "activity_id": "ACT-20270101-001",
+      "date": "2027-01-01",
+      "summary": "归档IDEA-018：细粒度图块几何重建路线；以局部几何提取和全局坐标回映射降低语义理解的前置依赖，方案待实验验证。",
+      "status": "已记录；尚未创建或运行实验",
+      "repo": "ai4e-2026-datasets",
+      "path": "docs/2027-01-01-细粒度图块几何重建路线.md",
+      "url": "https://github.com/b612071126-rgb/ai4e-2026-datasets/blob/main/docs/2027-01-01-%E7%BB%86%E7%B2%92%E5%BA%A6%E5%9B%BE%E5%9D%97%E5%87%A0%E4%BD%95%E9%87%8D%E5%BB%BA%E8%B7%AF%E7%BA%BF.md"
+    },
+    {
       "activity_id": "ACT-20261229-001",
       "date": "2026-12-29",
       "summary": "完成AI4E Actions架构治理与全仓库审计：公开Runner、Artifact分级、三态生命周期；私有实验改为手动触发，公开私有Artifact死链已修复。",
@@ -128,8 +137,8 @@
     {
       "activity_id": "ACT-20261227-005",
       "date": "2026-12-27",
-      "summary": "建立EXP-005 OpenCV结构识别原型；实验代码和工作流已提交，等待Actions实际运行。",
-      "status": "已记录；待运行",
+      "summary": "补核EXP-004 Run #9归档；建立EXP-005 OpenCV结构识别原型与工作流，等待触发真实运行。",
+      "status": "已记录；EXP-005尚未运行",
       "repo": "ai4e-2026-datasets",
       "path": "repository-manager/reports/EXP-005-structural-double-door-detection.md",
       "url": "https://github.com/b612071126-rgb/ai4e-2026-datasets/blob/main/repository-manager/reports/EXP-005-structural-double-door-detection.md"
@@ -137,7 +146,7 @@
     {
       "activity_id": "ACT-20261227-004",
       "date": "2026-12-27",
-      "summary": "EXP-004：OpenCV模板匹配直接检测sample001双开门；最佳自定义实例F1=0.1429，方案未通过；Run #8原始Artifact已由生命周期监控归档并完成SHA-256回验。",
+      "summary": "完成EXP-004：OpenCV模板匹配直接检测sample001双开门；两组阈值实验显示最佳自定义实例F1仅0.1429，方案判定失败；Run #8原始Artifact已自动归档并完成SHA-256回验。",
       "status": "已记录；算法方案未通过",
       "repo": "ai4e-2026-datasets",
       "path": "repository-manager/reports/EXP-004-opencv-double-door-sample001.md",
@@ -146,8 +155,8 @@
     {
       "activity_id": "ACT-20261227-002",
       "date": "2026-12-27",
-      "summary": "EXP-003：sample001几何基线Run #17完成；双开门语义F1=0，未实现门识别器。核心报告已归档。",
-      "status": "已记录",
+      "summary": "登记EXP-003：sample001真实PNG几何基线Run #17完成；确认双开门语义F1为0，当前基线没有门识别器。核心实验报告已归档，原始ZIP长期归档待办。",
+      "status": "已记录（原始ZIP长期归档待办）",
       "repo": "ai4e-2026-datasets",
       "path": "repository-manager/reports/EXP-003-sample001-run17-baseline.md",
       "url": "https://github.com/b612071126-rgb/ai4e-2026-datasets/blob/main/repository-manager/reports/EXP-003-sample001-run17-baseline.md"
