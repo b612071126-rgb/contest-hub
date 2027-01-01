@@ -77,6 +77,35 @@
       "artifact": null,
       "artifact_visibility": "private",
       "note": "完整实验包仍保存在私有资料仓库，公众不可访问；公开页面不提供私有 Artifact 链接。实验包包含点云图、线稿、重建 SVG、预览图与实验摘要。"
+    },
+    {
+      "number": 3,
+      "id": "VISUAL-DRAFT-20270101",
+      "name": "直接视觉理解结构草稿",
+      "method": "人工视觉结构判断 → SVG 轴网示意",
+      "timestamp": "2027-01-01",
+      "status": "已发布；仅结构示意，未通过几何精度验收",
+      "summary": "根据原图视觉理解建立轴网结构示意，展示11条竖向轴线与5条横向轴线；不是像素级复原。",
+      "stages": [
+        {
+          "order": 1,
+          "label": "原始 PNG",
+          "kind": "source"
+        },
+        {
+          "order": 2,
+          "label": "视觉理解 SVG 草稿",
+          "kind": "svg",
+          "path": "assets/experiments/visual-understanding-draft-20270101.svg",
+          "method": "视觉结构判断与轴网示意"
+        },
+        {
+          "order": 3,
+          "label": "参考答案 SVG",
+          "kind": "reference"
+        }
+      ],
+      "note": "此前临时生成的 SVG 文件无法从当前会话文件环境恢复，因此本次重新构建并发布替代稿。轴网坐标为示意值；墙体、门窗、柱及其他构件未精确提取，不得视为完整 PNG→SVG 复原。"
     }
   ]
 }
