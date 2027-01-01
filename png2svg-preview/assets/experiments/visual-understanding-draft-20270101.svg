@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="4120" height="1998" viewBox="0 0 4120 1998">
+<title>视觉理解结构草稿：地下室平面图轴网示意</title>
+<desc>根据视觉观察重建的轴网结构示意，不是像素级精确复原。建筑墙体与构件几何尚未提取。</desc>
+<rect width="4120" height="1998" fill="#fff"/>
+<g fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="12 8" opacity=".8">
+<line x1="420" y1="250" x2="420" y2="1650"/>
+<line x1="760" y1="250" x2="760" y2="1650"/>
+<line x1="1100" y1="250" x2="1100" y2="1650"/>
+<line x1="1440" y1="250" x2="1440" y2="1650"/>
+<line x1="1780" y1="250" x2="1780" y2="1650"/>
+<line x1="1960" y1="250" x2="1960" y2="1650"/>
+<line x1="2300" y1="250" x2="2300" y2="1650"/>
+<line x1="2640" y1="250" x2="2640" y2="1650"/>
+<line x1="2980" y1="250" x2="2980" y2="1650"/>
+<line x1="3320" y1="250" x2="3320" y2="1650"/>
+<line x1="3660" y1="250" x2="3660" y2="1650"/>
+<line x1="250" y1="360" x2="3870" y2="360"/>
+<line x1="250" y1="650" x2="3870" y2="650"/>
+<line x1="250" y1="940" x2="3870" y2="940"/>
+<line x1="250" y1="1230" x2="3870" y2="1230"/>
+<line x1="250" y1="1520" x2="3870" y2="1520"/>
+</g>
+<g fill="#fff" stroke="#2563eb" stroke-width="3">
+<circle cx="420" cy="250" r="32"/><circle cx="420" cy="1650" r="32"/>
+<circle cx="760" cy="250" r="32"/><circle cx="760" cy="1650" r="32"/>
+<circle cx="1100" cy="250" r="32"/><circle cx="1100" cy="1650" r="32"/>
+<circle cx="1440" cy="250" r="32"/><circle cx="1440" cy="1650" r="32"/>
+<circle cx="1780" cy="250" r="32"/><circle cx="1780" cy="1650" r="32"/>
+<circle cx="1960" cy="250" r="32"/><circle cx="1960" cy="1650" r="32"/>
+<circle cx="2300" cy="250" r="32"/><circle cx="2300" cy="1650" r="32"/>
+<circle cx="2640" cy="250" r="32"/><circle cx="2640" cy="1650" r="32"/>
+<circle cx="2980" cy="250" r="32"/><circle cx="2980" cy="1650" r="32"/>
+<circle cx="3320" cy="250" r="32"/><circle cx="3320" cy="1650" r="32"/>
+<circle cx="3660" cy="250" r="32"/><circle cx="3660" cy="1650" r="32"/>
+<circle cx="250" cy="360" r="32"/><circle cx="3870" cy="360" r="32"/>
+<circle cx="250" cy="650" r="32"/><circle cx="3870" cy="650" r="32"/>
+<circle cx="250" cy="940" r="32"/><circle cx="3870" cy="940" r="32"/>
+<circle cx="250" cy="1230" r="32"/><circle cx="3870" cy="1230" r="32"/>
+<circle cx="250" cy="1520" r="32"/><circle cx="3870" cy="1520" r="32"/>
+</g>
+<g font-family="Arial,sans-serif" font-size="28" fill="#111827" text-anchor="middle" dominant-baseline="central">
+<text x="420" y="250">1</text><text x="420" y="1650">1</text>
+<text x="760" y="250">2</text><text x="760" y="1650">2</text>
+<text x="1100" y="250">3</text><text x="1100" y="1650">3</text>
+<text x="1440" y="250">4</text><text x="1440" y="1650">4</text>
+<text x="1780" y="250">6</text><text x="1780" y="1650">6</text>
+<text x="1960" y="250">7</text><text x="1960" y="1650">7</text>
+<text x="2300" y="250">8</text><text x="2300" y="1650">8</text>
+<text x="2640" y="250">9</text><text x="2640" y="1650">9</text>
+<text x="2980" y="250">11</text><text x="2980" y="1650">11</text>
+<text x="3320" y="250">12</text><text x="3320" y="1650">12</text>
+<text x="3660" y="250">13</text><text x="3660" y="1650">13</text>
+<text x="250" y="360">A</text><text x="3870" y="360">A</text>
+<text x="250" y="650">B</text><text x="3870" y="650">B</text>
+<text x="250" y="940">C</text><text x="3870" y="940">C</text>
+<text x="250" y="1230">D</text><text x="3870" y="1230">D</text>
+<text x="250" y="1520">E</text><text x="3870" y="1520">E</text>
+</g>
+<g fill="#94a3b8" fill-opacity=".08" stroke="#94a3b8" stroke-width="5">
+<rect x="520" y="430" width="3070" height="1040"/>
+<path d="M520 760H3590 M520 1080H3590 M1250 430V1470 M2020 430V1470 M2820 430V1470"/>
+</g>
+<g font-family="Arial,sans-serif" fill="#475569"><text x="2060" y="1850" font-size="44" text-anchor="middle">视觉理解结构草稿 · 非精确几何复原</text><text x="2060" y="1905" font-size="24" text-anchor="middle">轴网位置为示意布局；墙体、门窗、柱及细部尚未从原始像素提取</text></g>
+</svg>
