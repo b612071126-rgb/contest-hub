@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "latest_id": "003",
+  "latest_id": "005",
   "images": [
     {
       "id": "001",
@@ -50,6 +50,17 @@
       "commit_sha": "16cf114604412c78028051ed899ba98792aeb0c7",
       "source_repository": "b612071126-rgb/ai4e-2026-datasets",
       "source_path": "png2svg/sample/002/input/drawing.png"
+    },
+    {
+      "id": "005",
+      "filename": "005.png",
+      "uploaded_at": "2027-01-02T06:18:08Z",
+      "sha256": "21d81e599e75d631a42be76ca3a7d8051034e77216d0854c1265d30396650fa1",
+      "size": 470262,
+      "mime_type": "image/png",
+      "raw_url": "https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/005.png",
+      "pages_url": "https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/005.png",
+      "commit_sha": ""
     }
   ]
 }
