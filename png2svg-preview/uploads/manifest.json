@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "latest_id": "002",
+  "latest_id": "004",
   "images": [
     {
       "id": "001",
@@ -24,6 +24,32 @@
       "raw_url": "https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/002.png",
       "pages_url": "https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/002.png",
       "commit_sha": "a99396f22c696baaeedd89e85466d45553d5c015"
+    },
+    {
+      "id": "003",
+      "filename": "003.png",
+      "uploaded_at": "2027-01-02T04:54:58Z",
+      "sha256": "5c6f2e2fd0a89977af21c480c9ec13eac9b0bfc08546ca1aba931eec44c8c6e3",
+      "size": 171342,
+      "mime_type": "image/png",
+      "raw_url": "https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/003.png",
+      "pages_url": "https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/003.png",
+      "commit_sha": "",
+      "source_repository": "b612071126-rgb/ai4e-2026-datasets",
+      "source_path": "png2svg/sample/001/input/drawing.png"
+    },
+    {
+      "id": "004",
+      "filename": "004.png",
+      "uploaded_at": "2027-01-02T04:54:58Z",
+      "sha256": "29b78b59d361b454c6b306da6d760cd84d941977472be16a129e0b2a63528699",
+      "size": 1073220,
+      "mime_type": "image/png",
+      "raw_url": "https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/004.png",
+      "pages_url": "https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/004.png",
+      "commit_sha": "",
+      "source_repository": "b612071126-rgb/ai4e-2026-datasets",
+      "source_path": "png2svg/sample/002/input/drawing.png"
     }
   ]
 }
