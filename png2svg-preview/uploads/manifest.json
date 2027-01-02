@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "latest_id": "005",
+  "latest_id": "006",
   "images": [
     {
       "id": "001",
@@ -61,6 +61,17 @@
       "raw_url": "https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/005.png",
       "pages_url": "https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/005.png",
       "commit_sha": "3522adf8136a87041a2711dd0d5486e207810971"
+    },
+    {
+      "id": "006",
+      "filename": "006.png",
+      "uploaded_at": "2027-01-02T06:18:52Z",
+      "sha256": "06eefa17f5af25cd793808c70c03f05476c28635d3fc9b0aa39bee92e96c19b4",
+      "size": 369877,
+      "mime_type": "image/png",
+      "raw_url": "https://raw.githubusercontent.com/b612071126-rgb/contest-hub/main/png2svg-preview/uploads/006.png",
+      "pages_url": "https://b612071126-rgb.github.io/contest-hub/png2svg-preview/uploads/006.png",
+      "commit_sha": ""
     }
   ]
 }
